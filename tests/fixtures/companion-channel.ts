@@ -97,7 +97,9 @@ export async function startFixture(
     selection,
     createProvider: script.createProvider,
   });
-  cleanup.push(() => server.close());
+  cleanup.push(async () => {
+    await server.close();
+  });
   return server;
 }
 
@@ -109,7 +111,9 @@ export async function openFixture(
   loseAck?: ChannelAckOperation,
 ) {
   const channel = await connectSyntheticCompanionChannel(server.descriptor);
-  cleanup.push(() => channel.close());
+  cleanup.push(async () => {
+    await channel.close();
+  });
   const incoming: string[] = [];
   const outgoing: string[] = [];
   const endpoint: CompanionChannelEndpoint = {

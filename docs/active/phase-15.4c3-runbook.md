@@ -1,0 +1,13 @@
+# C3 credential-free installed-host proof — operator runbook
+
+Do not install or exercise this fixture until Anthony explicitly approves the exact final reviewed artifacts. PR merge alone is not the operator approval. No sign-in, provider request, actual Set access, tool calls or historical budget changes. Use a disposable empty Set and the distinct synthetic fixture, not production Ableton Agent. Prior host durability denial remains unresolved; this exercise doesn't perform durable writes.
+
+1. Verify reviewed package and companion SHA-256 and matching build IDs against final results. Start the reviewed standalone companion manually using Node 24.14.1 or newer; open only the printed nonsecret loopback control URL. Do not issue a ticket until the extension is ready.
+2. Explicitly install reviewed distinct .ablx and launch Live on new disposable empty Set. Open the bridge-proof fixture modal through its own command/context action. Run capability checks; any blocked stage stops dependent work, no alternate transport or host workaround.
+3. Create a fresh marker ticket via the companion's fixed button, manually copy it into the masked fixture field and Connect/Run; clear clipboard immediately. Do not share the ticket or include it in any screenshot, log or report. Ticket expires after short fixed window. Confirm fixed synthetic marker, final commit ACK and cleanup on both sides; record sanitized flags and matching build IDs, no raw messages.
+4. With explicit fresh pairing, pending mode; cancel after its fixed first delta, confirm cancellation and cleanup, no replay. With another fresh pairing, stop companion pairing or close modal during pending operation; confirm disconnection and cleanup. Do not reuse old tickets or automatically retry.
+5. Close modal, stop companion and verify owned listeners closed. Report sanitized build/Live/host versions, exact stage outcomes and flags, known/unknown teardown. If any stage fails, stop and report. No storage/account operations, production rollout or real provider test implied.
+
+## Exact reviewed offline artifacts (still operator-gated)
+
+Version 0.0.1; build `c3-7aebc2c8e9e93ae3`. Local stage `dist/companion-bridge-proof/stage-0.0.1-c3-7aebc2c8e9e93ae3-rFxWNx`. `ableton-companion-bridge-proof-0.0.1.ablx` SHA256 `88502790f85f56f1d23588fe2f35f73dfa33f4b15bd9065e5e531b343fb638c5`; `companion/companion.cjs` SHA256 `58c08a76424af0804d61d0776e86de30509edcde57e560f81d83ee6b3751d380`. Independent reviewer verified these exact package members, sources and hashes. Offline actual packaged synthetic marker/cancellation/disconnect passed. Do not install or issue a ticket without separate owner authorization.

@@ -33,6 +33,7 @@ import {
   closeSyntheticSocket,
   sendPairingMessage,
   textFrame,
+  type SyntheticCleanupResult,
 } from "./socket-endpoint.js";
 
 export interface SyntheticCompanionServerOptions {
@@ -44,7 +45,7 @@ export interface SyntheticCompanionServerOptions {
 
 export interface SyntheticCompanionServer {
   descriptor: SyntheticCompanionDescriptor;
-  close(): Promise<void>;
+  close(): Promise<SyntheticCleanupResult>;
 }
 
 const MAX_UPGRADE_HEADER_FIELDS = 32;
@@ -108,7 +109,12 @@ export async function startSyntheticCompanionServer(
   let consumed = false;
   let attempts = 0;
   let closing = false;
-  let closePromise: Promise<void> | undefined;
+  let bindFailed = false;
+  let closePromise: Promise<SyntheticCleanupResult> | undefined;
+  let cleanupFailed = false;
+  let providerCreated = false;
+  let providerDisposed = false;
+  let previousSocketCleanup: Promise<SyntheticCleanupResult> | undefined;
   let session: CompanionChannelSession | undefined;
   const rawSockets = new Set<Socket>();
 
@@ -154,53 +160,93 @@ export async function startSyntheticCompanionServer(
     descriptor?.capability.fill(0);
   }
 
-  function close(): Promise<void> {
+  function close(): Promise<SyntheticCleanupResult> {
     if (closePromise) return closePromise;
     closing = true;
     clearTimeout(lifetimeTimer);
     lifetimeTimer = undefined;
     dropCapability();
-    let finished: () => void = () => undefined;
-    closePromise = new Promise<void>((resolve) => {
+    let finished: (result: SyntheticCleanupResult) => void = () => undefined;
+    closePromise = new Promise<SyntheticCleanupResult>((resolve) => {
       finished = resolve;
     });
+    const bounded = (
+      initiate: (complete: (confirmed: boolean) => void) => void,
+      ms: number = SYNTHETIC_COMPANION_LIMITS.shutdownMs
+    ): Promise<boolean> =>
+      new Promise<boolean>((resolve) => {
+        let settled = false;
+        const complete = (confirmed: boolean): void => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(confirmed);
+        };
+        const timer = setTimeout(() => complete(false), ms);
+        try {
+          initiate(complete);
+        } catch {
+          complete(false);
+        }
+      });
+    const destroy = (socket: Socket): void => {
+      try {
+        socket.destroy();
+      } catch {
+        cleanupFailed = true;
+      }
+    };
     const shutdown = async (): Promise<void> => {
       try {
         try {
           session?.disconnect();
         } catch {
-          // Even a failed injected provider cleanup cannot keep the listener.
+          cleanupFailed = true;
         }
         const socketClosed = candidate
           ? closeSyntheticSocket(candidate)
-          : Promise.resolve();
-        const listenerClosed = new Promise<void>((resolve) => {
-          try {
-            http.close(() => resolve());
-          } catch {
-            resolve();
-          }
-        });
+          : (previousSocketCleanup ?? Promise.resolve("confirmed"));
+        const listenerClosed =
+          bindFailed && !http.listening && rawSockets.size === 0
+            ? Promise.resolve(true)
+            : bounded(
+                (complete) => http.close((error) => complete(!error)),
+                3 * SYNTHETIC_COMPANION_LIMITS.shutdownMs
+              );
         for (const socket of rawSockets) {
-          if (socket !== candidateRaw) socket.destroy();
+          if (socket !== candidateRaw) destroy(socket);
         }
-        await socketClosed;
+        const socketResult = await socketClosed;
         // Force-close even an uncooperative raw peer at the shutdown bound.
-        for (const socket of rawSockets) socket.destroy();
-        await listenerClosed;
-        await new Promise<void>((resolve) => {
-          try {
-            wss.close(() => resolve());
-          } catch {
-            resolve();
-          }
-        });
-      } finally {
-        finished();
+        const rawClosed = Array.from(rawSockets, (socket) =>
+          bounded((complete) => {
+            socket.once("close", () => complete(true));
+            destroy(socket);
+          })
+        );
+        const [listenerResult, rawResults, wsResult] = await Promise.all([
+          listenerClosed,
+          Promise.all(rawClosed),
+          bounded((complete) => wss.close((error) => complete(!error))),
+        ]);
+        finished(
+          !cleanupFailed &&
+            (!providerCreated || providerDisposed) &&
+            socketResult === "confirmed" &&
+            listenerResult &&
+            !http.listening &&
+            rawResults.every(Boolean) &&
+            rawSockets.size === 0 &&
+            wsResult
+            ? "confirmed"
+            : "unknown"
+        );
+      } catch {
+        finished("unknown");
       }
     };
     // The asynchronous cleanup owns no content-bearing errors.
-    void shutdown().catch(() => finished());
+    void shutdown();
     return closePromise;
   }
 
@@ -225,12 +271,18 @@ export async function startSyntheticCompanionServer(
       }
       phase = "failed";
       // Install the bounded close/error sink before releasing listeners.
-      void closeSyntheticSocket(socket, 1008);
+      void (async () => {
+        if ((await closeSyntheticSocket(socket, 1008)) !== "confirmed") {
+          cleanupFailed = true;
+          void close();
+        }
+      })();
       cleanup();
     };
     const onClose = (): void => {
       cleanup();
       if (candidate === socket) {
+        previousSocketCleanup = closeSyntheticSocket(socket);
         candidate = undefined;
         candidateRaw = undefined;
       }
@@ -293,7 +345,26 @@ export async function startSyntheticCompanionServer(
         try {
           endpoint = new AuthenticatedCompanionEndpoint(socket, "server", keys);
           cleanup();
-          provider = createProvider(selection);
+          const injected = createProvider(selection);
+          providerCreated = true;
+          // C1 intentionally absorbs provider-disposal errors after local
+          // invalidation. Retain an explicit C2 cleanup observation without
+          // changing the C1 state machine or forwarding exception details.
+          provider = {
+            runTurn: (input) => injected.runTurn(input),
+            appendUserText: (text) => injected.appendUserText(text),
+            appendAssistant: (turn) => injected.appendAssistant(turn),
+            appendToolResults: (results) => injected.appendToolResults(results),
+            dispose: () => {
+              try {
+                injected.dispose();
+                providerDisposed = true;
+              } catch (error) {
+                cleanupFailed = true;
+                throw error;
+              }
+            },
+          };
           session = new CompanionChannelSession({
             selection,
             provider,
@@ -313,7 +384,7 @@ export async function startSyntheticCompanionServer(
             try {
               provider.dispose();
             } catch {
-              /* Terminal fixture. */
+              cleanupFailed = true;
             }
           }
           endpoint?.disconnect();
@@ -373,15 +444,23 @@ export async function startSyntheticCompanionServer(
   });
   try {
     await new Promise<void>((resolve, reject) => {
-      const failed = (): void => reject(new ChannelFault("disconnected"));
+      const failed = (): void => {
+        bindFailed = !http.listening;
+        reject(new ChannelFault("disconnected"));
+      };
       http.once("error", failed);
-      http.listen(
-        { host: SYNTHETIC_COMPANION_HOST, port: 0, exclusive: true },
-        () => {
-          http.off("error", failed);
-          resolve();
-        }
-      );
+      try {
+        http.listen(
+          { host: SYNTHETIC_COMPANION_HOST, port: 0, exclusive: true },
+          () => {
+            http.off("error", failed);
+            resolve();
+          }
+        );
+      } catch {
+        http.off("error", failed);
+        failed();
+      }
     });
     const address = http.address();
     if (
@@ -404,7 +483,10 @@ export async function startSyntheticCompanionServer(
     }, SYNTHETIC_COMPANION_LIMITS.lifetimeMs);
     return { descriptor, close };
   } catch {
-    await close();
+    if ((await close()) !== "confirmed")
+      throw Object.assign(new Error("cleanup_failed"), {
+        code: "cleanup_failed",
+      });
     throw new ChannelFault("disconnected");
   }
 }

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="bridge-proof-csrf" content="__BRIDGE_PROOF_CSRF__" />
+    <title>Ableton bridge proof companion</title>
+    <style nonce="__BRIDGE_PROOF_SCRIPT_NONCE__">
+      :root {
+        color-scheme: dark;
+        font:
+          15px system-ui,
+          sans-serif;
+        color: #e8e8e8;
+        background: #202124;
+      }
+      body {
+        max-width: 720px;
+        margin: 28px auto;
+        padding: 0 18px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 6px;
+      }
+      p {
+        line-height: 1.5;
+      }
+      .muted {
+        color: #b7b9bf;
+        font-size: 13px;
+      }
+      .panel {
+        background: #2b2d31;
+        border: 1px solid #494b50;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 16px 0;
+      }
+      label {
+        display: block;
+        margin: 12px 0 6px;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 108px;
+        resize: vertical;
+        background: #161719;
+        color: #fff;
+        border: 1px solid #62646a;
+        border-radius: 4px;
+        padding: 9px;
+        font: 12px monospace;
+      }
+      button {
+        background: #454950;
+        color: #fff;
+        border: 1px solid #646870;
+        border-radius: 4px;
+        padding: 9px 12px;
+        margin: 6px 5px 0 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #outcome {
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      #evidence {
+        margin: 6px 0 0;
+        padding-left: 22px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Synthetic bridge companion</h1>
+    <div class="muted">Reviewed fixture build: __BRIDGE_PROOF_BUILD_ID__</div>
+    <p>
+      This standalone local fixture responds only to the fixed marker or
+      pending-cancellation proof. It has no account, credentials, storage, model
+      service, or Live access.
+    </p>
+    <div class="panel">
+      <p>
+        First prepare host capabilities in the isolated extension modal. Then
+        explicitly create the requested ticket below.
+      </p>
+      <button id="marker" type="button" disabled>Issue marker ticket</button>
+      <button id="pending" type="button" disabled>Issue pending ticket</button>
+      <button id="stop" type="button">Stop fixture</button>
+      <label for="ticket">One-use manual ticket (30 seconds)</label>
+      <textarea
+        id="ticket"
+        readonly
+        maxlength="2048"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="No ticket issued"
+      ></textarea>
+      <p class="muted">
+        Select and copy the ticket manually, paste it into the extension's
+        masked field, then run. Clear your clipboard yourself. This display
+        clears on consumption, expiry, or closure; it is never written to a file
+        or URL.
+      </p>
+    </div>
+    <div class="panel" role="status" aria-live="polite">
+      <div id="outcome">Idle</div>
+      <div id="status">Awaiting explicit issuance.</div>
+      <ul id="evidence"></ul>
+    </div>
+    <p class="muted">
+      A fresh ticket requires the prior channel to close. Stop ends this
+      separate fixture; you can also stop it with Ctrl-C in its terminal.
+    </p>
+    <script nonce="__BRIDGE_PROOF_SCRIPT_NONCE__">
+      (() => {
+        "use strict";
+        const byId = (id) => document.getElementById(id);
+        const ticket = byId("ticket");
+        const marker = byId("marker");
+        const pending = byId("pending");
+        const stop = byId("stop");
+        const result = byId("outcome");
+        const status = byId("status");
+        const evidence = byId("evidence");
+        const csrf = document.querySelector(
+          'meta[name="bridge-proof-csrf"]'
+        ).content;
+        const flags = {
+          ticketIssued: "One-use synthetic ticket issued",
+          ticketConsumed: "Synthetic ticket consumed",
+          paired: "Authenticated pairing",
+          opened: "Conversation opened",
+          fixedTextAppended: "Fixed text received",
+          markerMatched: "Exact fixed marker generated",
+          pendingDeltaObserved: "Fixed pending delta emitted",
+          assistantCommitted: "Exact assistant commit received",
+          cancelObserved: "Native cancellation/disconnect abort observed",
+          cleanupComplete: "Channel cleanup completed",
+        };
+        let stopped = false;
+        let sending = false;
+        let canIssue = false;
+        let generation = 0;
+        let pollTimer;
+        let expiryTimer;
+        function clearTicket() {
+          if (expiryTimer !== undefined) clearTimeout(expiryTimer);
+          expiryTimer = undefined;
+          ticket.value = "";
+        }
+        function buttons() {
+          marker.disabled = pending.disabled = stopped || sending || !canIssue;
+          stop.disabled = stopped || sending;
+        }
+        function render(value, available, closed) {
+          if (!value || typeof value !== "object" || !value.evidence) return;
+          const outcomes = [
+            "idle",
+            "ready",
+            "running",
+            "pass",
+            "blocked",
+            "failed",
+            "cancelled",
+            "closed",
+          ];
+          if (!outcomes.includes(value.outcome)) return;
+          result.textContent = value.outcome;
+          const fixed = (str) =>
+            typeof str === "string" && /^[a-z_]{1,40}$/.test(str)
+              ? str
+              : "unavailable";
+          status.textContent = fixed(value.stage) + " · " + fixed(value.code);
+          evidence.replaceChildren();
+          for (const [key, label] of Object.entries(flags)) {
+            if (value.evidence[key] === true) {
+              const item = document.createElement("li");
+              item.textContent = label;
+              evidence.appendChild(item);
+            }
+          }
+          canIssue = available === true;
+          if (closed === true) stopped = true;
+          if (
+            stopped ||
+            value.outcome !== "ready" ||
+            value.code !== "ticket_issued" ||
+            value.evidence.ticketConsumed === true
+          )
+            clearTicket();
+          buttons();
+        }
+        function unavailable() {
+          stopped = true;
+          clearTicket();
+          result.textContent = "Unavailable";
+          status.textContent = "Control fixture closed or unavailable.";
+          buttons();
+        }
+        async function poll() {
+          if (stopped) return;
+          const revision = generation;
+          if (!sending) {
+            try {
+              const response = await fetch("/status", {
+                cache: "no-store",
+                credentials: "same-origin",
+              });
+              if (!response.ok) throw new Error("status");
+              const body = await response.json();
+              if (!sending && revision === generation)
+                render(body.status, body.canIssue, body.closed);
+            } catch {
+              if (!sending && revision === generation) unavailable();
+            }
+          }
+          if (!stopped) pollTimer = setTimeout(poll, 750);
+        }
+        async function action(name) {
+          if (sending || stopped) return;
+          sending = true;
+          generation++;
+          clearTicket();
+          buttons();
+          try {
+            const response = await fetch("/action", {
+              method: "POST",
+              credentials: "same-origin",
+              cache: "no-store",
+              headers: {
+                "content-type": "application/json",
+                "x-bridge-proof-csrf": csrf,
+              },
+              body: JSON.stringify({ action: name }),
+            });
+            if (!response.ok && response.status !== 409)
+              throw new Error("action");
+            const body = await response.json();
+            render(body.status, false, name === "stop");
+            if (
+              name !== "stop" &&
+              body.ok === true &&
+              typeof body.ticket === "string" &&
+              body.ticket.length > 0 &&
+              body.ticket.length <= 2048 &&
+              Number.isSafeInteger(body.expiresAt)
+            ) {
+              const remaining = Math.min(
+                30000,
+                Math.max(0, body.expiresAt - Date.now())
+              );
+              if (remaining > 0) {
+                ticket.value = body.ticket;
+                expiryTimer = setTimeout(clearTicket, remaining);
+              }
+            }
+          } catch {
+            unavailable();
+          } finally {
+            sending = false;
+            buttons();
+          }
+        }
+        marker.addEventListener("click", () => void action("marker"));
+        pending.addEventListener("click", () => void action("pending"));
+        stop.addEventListener("click", () => void action("stop"));
+        window.addEventListener("pagehide", () => {
+          stopped = true;
+          if (pollTimer !== undefined) clearTimeout(pollTimer);
+          clearTicket();
+        });
+        void poll();
+      })();
+    </script>
+  </body>
+</html>
