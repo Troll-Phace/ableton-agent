@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Modal-only proof</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #202225;
+        color: #f1f1f1;
+      }
+      main {
+        margin: 20px;
+      }
+      h1 {
+        font-size: 18px;
+        margin: 0 0 12px;
+      }
+      p {
+        margin: 8px 0;
+      }
+      code {
+        font-size: 12px;
+        color: #c7cacf;
+      }
+      button {
+        margin-top: 14px;
+        border: 1px solid #8ea8b9;
+        border-radius: 6px;
+        background: #a8cbdf;
+        color: #172129;
+        padding: 9px 14px;
+        font: inherit;
+      }
+      button:disabled {
+        opacity: 0.65;
+      }
+      #status {
+        min-height: 20px;
+        color: #e7b780;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Modal-only diagnostic</h1>
+      <p>Build: <code>__MODAL_ONLY_BUILD_ID__</code></p>
+      <p>
+        Confirm that this page opens and returns a fixed marker to the host.
+      </p>
+      <button id="confirm" type="button">Close and confirm</button>
+      <p id="status" role="status"></p>
+    </main>
+    <script>
+      const button = document.getElementById("confirm");
+      const status = document.getElementById("status");
+      let sent = false;
+      button.addEventListener("click", () => {
+        if (sent) return;
+        sent = true;
+        button.disabled = true;
+        try {
+          const macBridge = window.webkit?.messageHandlers?.live;
+          const windowsBridge = window.chrome?.webview;
+          if (typeof macBridge?.postMessage === "function") {
+            macBridge.postMessage("modal-only-confirmed-v1");
+          } else if (typeof windowsBridge?.postMessage === "function") {
+            windowsBridge.postMessage("modal-only-confirmed-v1");
+          } else {
+            status.textContent = "Close action unavailable.";
+          }
+        } catch {
+          status.textContent = "Close action unavailable.";
+        }
+      });
+    </script>
+  </body>
+</html>
