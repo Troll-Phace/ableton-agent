@@ -201,3 +201,49 @@ Anthony merged [PR #30](https://github.com/Troll-Phace/ableton-agent/pull/30)
 exercise yet. C3 remains
 BLOCKED; no capability, transport, companion or production conclusion follows
 from this offline modal-only checkpoint.
+
+
+## Installed modal-only diagnostic — PARTIAL PASS, return marker BLOCKED
+
+2026-11-28: after Anthony merged PR #30 (`1408df9`, reconciled main
+`b53f4d0`), owner separately authorized the exact reviewed modal-only 0.0.1
+fixture `modal-8cff2ac23c5f48c0`. The reviewed archive hash matched. Normal
+Live installation succeeded for the distinct fixture. Live 12.4.25b2 was
+restarted on an empty Untitled Set; the distinct command was invoked once.
+The actual modal appeared with the correct visible build ID and
+`Close and confirm` button. The button was clicked once and became disabled,
+but the modal stayed visible; no retry. Escape closed the dialog and returned
+to Untitled.
+
+Ordered exact-build `[ableton-modal-only-proof]` records in
+`ExtensionHost.txt`:
+
+1. `activation_ready`
+2. `command_started`
+3. `modal_call_returned`
+4. `modal_marker_mismatch` (observed after Escape)
+
+| Stage | Observed result |
+| --- | --- |
+| Exact installation, restart, activation and command dispatch | PASS |
+| Actual inline modal visibility and matching displayed build | PASS |
+| Button-triggered automatic closure and fixed returned marker | BLOCKED: button disabled but dialog remained visible; no marker match |
+| Manual Escape closure | PASS: returned to Untitled; mismatch observed afterward |
+
+The visible button state shows the page responded to the click, but does not
+establish that the bridge message was sent, received or accepted. The returned
+value and exact failure cause are unknown; `modal_marker_mismatch` observed
+after Escape is not evidence that the intended fixed marker was returned or
+that the button caused the promise to settle. Manual closure is not a pass for
+the documented automatic close-and-return flow. No raw returned content was
+captured. Installed result is a partial pass for command/modal display only,
+not full modal-result success or evidence of host transport capability.
+
+No listener, companion, provider/account/credential, ticket, tool or real Set
+access occurred; historical allowances remain unchanged. C3 remains separately
+BLOCKED at both lazy builtin imports; neither their rejection cause nor actual
+listener state is established by this exercise. No source/build/host change,
+retry, workaround or production work. Independent documentation review PASS:
+three intended documents, all eight changed links, framework validator and
+14/14 framework tests. Owner PR review/merge pending; further disposition
+requires separate owner review. See [completed operator exercise](phase-15.4-modal-only-runbook.md#authorized-installed-exercise-2026-11-28).
