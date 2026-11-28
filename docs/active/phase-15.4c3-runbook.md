@@ -27,13 +27,15 @@ Version 0.0.2; build `c3-b76dd9313a69935e`. Local stage
 `5497b8bf08a5ba3c0eb268062ca46b3e49f4d1f9733f1904505e879ab24033a4`.
 The exact artifact passed the offline suite and independent close review
 (17/17 selected package tests, including all 13 new cases; hashes matched before
-and after review). Owner PR approval/merge and separate operator authorization
-remain pending. Do not install or exercise it yet. The companion package
-is included only for identity and regression verification; it is not needed
-for a launch-only diagnostic.
+and after review). Owner subsequently merged PR #25 and separately authorized
+a single exact launch-only exercise, now completed and blocked (see result
+below). Do not install or exercise it again without separate authorization.
+The companion package is included only for identity and regression verification;
+it is not needed for a launch-only diagnostic.
 
-If separately authorized after review, verify the exact `.ablx` hash, install
-it normally, restart Live on a disposable empty Set, and invoke the distinct
+The approved procedure for the completed launch-only exercise was: verify the
+exact `.ablx` hash, install it normally, restart Live on a disposable empty Set,
+and invoke the distinct
 command once. Capture only records with prefix `[ableton-bridge-proof]` and
 exact build ID `c3-b76dd9313a69935e` in `ExtensionHost.txt`. Do not start the
 companion, press Prepare/Run, issue a ticket, or access provider/account/Set data.
@@ -63,5 +65,26 @@ retain a server handle, not independent proof of the host's listener state.
 and tracked-sockets-empty check; `listener_close_unconfirmed` records the
 existing failed/unknown close path. These are fixture observations, not an
 independent installed-host verification. Record actual modal visibility and
-cleanup separately. The original failure/root cause and all dependent installed
-checks remain unverified until the authorized exercise supplies evidence.
+cleanup separately. The original 0.0.1 failing operation and root cause, and all dependent
+installed checks remain unverified.
+
+
+## Authorized launch-only diagnostic exercise (2026-11-28)
+
+Owner merged PR #25 (`a6b6411` verified) and separately authorized the exact 0.0.2
+artifacts; both SHA-256 hashes matched. Initial install reported target already
+exists; only the distinct old 0.0.1 fixture was uninstalled with Live Settings,
+then 0.0.2 installed successfully. Restart on empty Untitled passed; audio-disabled
+notice dismissed without changing settings. The command was invoked once and
+no modal appeared.
+
+Exact build `c3-b76dd9313a69935e` log sequence: `activation/ready`,
+`launch_started`, `controller_ready`, `template_check_started`,
+`template_checked`, `imports_started`, `http_import_failed`,
+`crypto_import_failed`, `listener_not_acquired`, `control/control_failed/blocked`,
+`cleanup/closed`. Both lazy imports reported failure; no later setup stage was
+reached. Actual listener state and rejection reason remain unknown. Stop here;
+no retry, Prepare/Run, capability check, companion start, ticket or further
+installed exercise. No provider/account/credential, tool or fixture Set
+operations occurred and historical allowances are unchanged. See
+[installed diagnostic result](phase-15.4-results.md#154c3-installed-launch-only-diagnostic--blocked-at-builtin-imports).
