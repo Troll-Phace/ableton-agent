@@ -7,7 +7,7 @@ import { build, type Metafile } from "esbuild";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "dist", "companion-bridge-proof");
-const version = "0.0.1";
+const version = "0.0.2";
 const sha = (v: Uint8Array | string) =>
   createHash("sha256").update(v).digest("hex");
 const norm = (p: string) =>

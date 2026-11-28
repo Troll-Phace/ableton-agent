@@ -15,3 +15,53 @@ Version 0.0.1; build `c3-7aebc2c8e9e93ae3`. Local stage `dist/companion-bridge-p
 ## First authorized installed exercise (2026-11-28)
 
 Owner approved the exact artifacts after PR #23 merged, and the recorded hashes matched. Installation and restart on Live 12.4.25b2 passed with a disposable empty Set. The distinct Extensions context-menu command was visible. `ExtensionHost.txt` filtered to exact build `c3-7aebc2c8e9e93ae3` showed one `activation/ready`, two `control/control_failed` and two `cleanup/closed` reports: both command callbacks dispatched but failed control setup before `showModalDialog`. No matching fixture lines appeared in Live `Log.txt`. The cleanup statuses are fixture reports only; precise failing operation, root cause and actual listener state are unverified. A dynamic-import difference in the built fixture is the leading unconfirmed hypothesis, not established cause. Host capability checks did not run; the companion was not started, no tickets issued, no provider/account/credential or fixture Set operations occurred. The runbook stopped at control setup before modal launch; later steps are unverified. See [results](phase-15.4-results.md#154c3-installed-host-operator-checkpoint--blocked). Do not resume dependent steps or retry automatically while this blocker remains unresolved.
+
+
+## Reviewed launch-only diagnostic fixture (owner approval required)
+
+Version 0.0.2; build `c3-b76dd9313a69935e`. Local stage
+`dist/companion-bridge-proof/stage-0.0.2-c3-b76dd9313a69935e-LN8a7m`.
+`ableton-companion-bridge-proof-0.0.2.ablx` SHA256
+`38b7e8feefff135a960000ba16abff961320fc24b95e39d3be93ffa07e5eab94`;
+`companion/companion.cjs` SHA256
+`5497b8bf08a5ba3c0eb268062ca46b3e49f4d1f9733f1904505e879ab24033a4`.
+The exact artifact passed the offline suite and independent close review
+(17/17 selected package tests, including all 13 new cases; hashes matched before
+and after review). Owner PR approval/merge and separate operator authorization
+remain pending. Do not install or exercise it yet. The companion package
+is included only for identity and regression verification; it is not needed
+for a launch-only diagnostic.
+
+If separately authorized after review, verify the exact `.ablx` hash, install
+it normally, restart Live on a disposable empty Set, and invoke the distinct
+command once. Capture only records with prefix `[ableton-bridge-proof]` and
+exact build ID `c3-b76dd9313a69935e` in `ExtensionHost.txt`. Do not start the
+companion, press Prepare/Run, issue a ticket, or access provider/account/Set data.
+If the modal opens, close it normally; otherwise stop at the failure. Do not
+retry automatically. Preserve the ordered fixed diagnostic and status codes
+only; do not report URLs, ports, nonces, raw error text or unrelated log lines.
+
+The existing status records are unchanged. Separate `{buildId, diagnostic}`
+records identify the normal startup operations:
+
+| Operation | Fixed diagnostic codes |
+| --- | --- |
+| Command/controller/template | `launch_started`, `controller_ready`, `template_check_started`, `template_checked` |
+| Concurrent lazy imports | `imports_started`, `http_import_ready` / `http_import_failed`, `crypto_import_ready` / `crypto_import_failed`, `imports_ready` |
+| Transient nonce generation | `csrf_started`, `csrf_ready`, `script_nonce_started`, `script_nonce_ready` |
+| Handler and HTTP setup | `handler_create_started`, `handler_created`, `http_create_started`, `http_created`, `http_configured` |
+| Binding and address | `bind_started`, `listen_call_started`, `listen_call_returned`, `bind_confirmed`, `address_validated` |
+| SDK modal | `modal_setup_started`, `modal_call_started`, `modal_call_returned` |
+| Listener teardown | `listener_not_acquired`, `listener_close_confirmed`, `listener_close_unconfirmed` |
+
+The per-import observations may arrive in either order, including a late
+completion after the other import rejects. `bind_confirmed` records the existing
+successful listen path; `modal_call_returned` records that the SDK call returned,
+not that the modal rendered. `listener_not_acquired` means the launch did not
+retain a server handle, not independent proof of the host's listener state.
+`listener_close_confirmed` records the existing close callback, `!listening`
+and tracked-sockets-empty check; `listener_close_unconfirmed` records the
+existing failed/unknown close path. These are fixture observations, not an
+independent installed-host verification. Record actual modal visibility and
+cleanup separately. The original failure/root cause and all dependent installed
+checks remain unverified until the authorized exercise supplies evidence.
