@@ -17,9 +17,10 @@ included. The prior C3 artifacts and outcomes remain unchanged.
   build and archive verified offline; independent close review PASS (11/11
   exact-package tests, byte-identical in-memory rebuild). Owner merged PR #30
   (`1408df9` verified); exact archive and entry hashes matched. Separate
-  exact-artifact operator authorization remains pending.
+  exact-artifact operator authorization was subsequently granted for one
+  installed exercise (completed below; no repeat authorized).
 
-## Separate operator gate — not authorized yet
+## Approved launch-only procedure (completed; no repeat authorized)
 
 1. After independent review, PR approval/merge and separate exact-artifact
    authorization, verify the archive hash above. Use normal Live installation
@@ -44,3 +45,24 @@ returned-call code does not prove rendering, and marker match is not proof of
 network, provider, host capabilities or full production integration. Stop at
 any failed or unknown stage; no automatic retry. Only the documented modal
 command/result flow is under test.
+
+
+## Authorized installed exercise (2026-11-28)
+
+Owner separately authorized the exact reviewed 0.0.1 after PR #30 merged;
+archive hash matched, normal install succeeded, and Live 12.4.25b2 restarted
+on empty Untitled. The distinct command was invoked once. Actual modal and
+visible build `modal-8cff2ac23c5f48c0` appeared with `Close and confirm`.
+Clicked once; button disabled but modal remained visible, no retry. Escape
+closed it and returned to Untitled.
+
+Exact-build log: `activation_ready`, `command_started`, `modal_call_returned`,
+`modal_marker_mismatch` (observed after Escape). Display and manual closure
+passed; button-triggered closure and fixed marker are **BLOCKED**. The actual
+returned value and exact failure cause remain unknown; disabled button does
+not prove message delivery, and Escape closure does not verify marker return.
+No raw content, listener, companion, ticket, provider, account or real Set
+operation. All prior C3 evidence remains unchanged. See [results](phase-15.4-results.md#installed-modal-only-diagnostic--partial-pass-return-marker-blocked).
+
+Stop here. No replay, alternate transport, permission workaround, host change
+or further exercise unless separately authorized.
