@@ -5,12 +5,8 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "target": "esnext",
-    "lib": [
-      "esnext"
-    ],
-    "types": [
-      "node"
-    ],
+    "lib": ["esnext"],
+    "types": ["node"],
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -20,6 +16,7 @@
     "tests/**/*",
     "src/shared/**/*",
     "src/extension/**/*",
+    "src/html.d.ts",
     "src/companion-feasibility/**/*",
     "src/companion/**/*"
   ],

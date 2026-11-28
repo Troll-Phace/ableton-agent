@@ -167,3 +167,35 @@ Two deferred findings are separate from the upgrade acceptance:
 
 Both were confirmed open, medium severity, Deferred backlog milestone. No
 private SDK archive or reference material is included in the issues or diff.
+
+
+## Separate modal-only diagnostic (offline checkpoint)
+
+2026-11-28: after owner-merged SDK/CLI upgrade PR #29 (`bf02805`, reconciled
+main `897d0df`), owner directed a bounded diagnostic independent of C3. The
+approved scope is the documented SDK command, inline original page and a
+single fixed return marker only. Separate branch
+`phase/15.4-modal-only-diagnostic` and distinct fixture manifest/command.
+The host callback ignores selection arguments; fixed build-tagged status codes
+and strict equality of the returned marker, no raw returned content. No node
+builtin runtime imports, network/listener, companion, nonce, ticket, provider,
+Set access or production wiring. No C3 runtime/build changes. This is not a
+replacement transport or remedy for the observed import failure.
+
+Exact reviewed version `0.0.1` build `modal-8cff2ac23c5f48c0`, archive and
+entry hashes and launch-only scope in the [modal-only runbook](phase-15.4-modal-only-runbook.md).
+Normal beta.1 packaging uses the separate original source and SDK entry only;
+strict build graph and archive inventory verified by actual bundled entry/fake
+SDK offline tests. Both documented platform return-marker paths exercised in
+an offline simulated page; fixed marker mismatch/rejection, activation failure,
+missing/throwing page bridge and concurrent command reservation tested. No
+modal or selected-object access at activation; no actual host result inferred.
+Exact package 11/11, full Vitest 1938/1938 (56 files, 12.60s), lint, composite TS,
+production/dev builds (existing CJS `import.meta` warning), targeted formatting,
+framework validator and 14/14 framework tests PASS. Prior exact C3 artifact
+hashes all match. SDK archive/docs remain local, no new historical allowance.
+Independent close review PASS: 11/11 exact-package tests, byte-identical
+in-memory rebuild, historical C3 hashes matched and no unsupported operations.
+Owner PR review/merge pending; no installed exercise yet. C3 remains
+BLOCKED; no capability, transport, companion or production conclusion follows
+from this offline modal-only checkpoint.
