@@ -124,3 +124,45 @@ review PASS; Anthony merged results-only [PR #26](https://github.com/Troll-Phace
 no runtime, build or transport change, automatic retry, or host restriction
 workaround is authorized by this evidence. Further disposition requires a
 separately reviewed owner decision.
+
+
+## SDK and CLI beta.1 upgrade (offline checkpoint)
+
+2026-11-28: after the owner-merged results-only PR #26 (`7c6d86f`, reconciled
+main `228ce33`), owner requested the updated Ableton SDK and CLI `1.0.0-beta.1`
+for ongoing development. Both supplied packages were verified locally and
+installed with ordinary npm resolution. Pin the two local vendor filenames and
+lockfile, package engine Node `>=24.16.0`, and active fixture build/version
+reporting. No unrelated dependency resolution changed; installed versions
+reported by npm are both beta.1. Preserve historical beta.0 references,
+standalone companion Node requirement and exact installed-fixture evidence.
+SDK/CLI archives remain ignored and local; rollback archives retained.
+
+On Node 24.16.0 / npm 11.13.0: full Vitest 1927/1927 (55 files, 12.34s),
+including 20/20 C3 package cases rebuilt into an isolated test stage; ESLint,
+composite TypeScript, `npm run build`, `npm run build:dev` (existing CJS
+`import.meta` warning), targeted formatting, framework validator and 14/14
+framework tests PASS. The prior exact 0.0.1 and 0.0.2 C3 extension and companion
+artifact hashes all still match. Independent close review PASS: 779 independent
+tests, production/dev builds, lint, composite TS and framework checks; exact
+local package lock integrity and prior artifact hashes verified. Owner PR
+review/merge pending. No transport or
+bundle configuration change, installed retry, actual host capability result,
+ticket, account or provider/Set operation, or historical budget change.
+The observed installed C3 import failure remains blocked; this dependency
+upgrade cannot establish a fix. Any fresh installed artifacts or exercises
+require separate scoped review and authorization.
+
+
+Two deferred findings are separate from the upgrade acceptance:
+
+- [#27](https://github.com/Troll-Phace/ableton-agent/issues/27) — existing historical
+  feasibility packager graph-check failure independently reproduced on baseline
+  beta.0 main and beta.1 branch. Not an upgrade regression; do not weaken the
+  graph gate. The ordinary builds and current C3 package checks passed.
+- [#28](https://github.com/Troll-Phace/ableton-agent/issues/28) — clarify the audio
+  render output format contract rather than promise WAV in tool wording. Keep
+  unchanged tool behavior and scope in this upgrade; address in separate work.
+
+Both were confirmed open, medium severity, Deferred backlog milestone. No
+private SDK archive or reference material is included in the issues or diff.

@@ -23,6 +23,9 @@ Phased development guide. Each phase is small enough for a single session. The o
 
 ## Phase 1: Project Scaffold & Toolchain
 
+Historical bootstrap instructions for the completed initial phase. For current
+SDK/CLI setup and Node requirements, see [README](../README.md#setup).
+
 ### Objective
 Create a runnable extension+webview workspace that round-trips the SDK hello-world.
 

@@ -52,7 +52,7 @@ describe("P15.3 F2 offline capability reporting", () => {
         url: true,
         readableStream: true,
         nodeVersion: process.versions.node,
-        sdkVersion: "1.0.0-beta.0",
+        sdkVersion: "1.0.0-beta.1",
       },
     });
     for (const key of [
