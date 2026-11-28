@@ -119,7 +119,8 @@ peer disconnect, independently verified installed cleanup, real provider,
 account/credential, tool or fixture Set access/mutation occurred. Historical
 allowances remain unchanged. Installed C3 remains BLOCKED, as do dependent
 production work and installed Live cancellation. Independent documentation
-review PASS; owner PR review/merge pending. This is a results-only checkpoint;
+review PASS; Anthony merged results-only [PR #26](https://github.com/Troll-Phace/ableton-agent/pull/26)
+(`7c6d86f` verified). This is a results-only checkpoint;
 no runtime, build or transport change, automatic retry, or host restriction
 workaround is authorized by this evidence. Further disposition requires a
 separately reviewed owner decision.
