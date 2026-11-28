@@ -15,8 +15,9 @@ included. The prior C3 artifacts and outcomes remain unchanged.
 - SDK/CLI `1.0.0-beta.1`; package graph contains only the original fixture entry,
   its original HTML and the SDK entry; no external runtime imports. Exact
   build and archive verified offline; independent close review PASS (11/11
-  exact-package tests, byte-identical in-memory rebuild). Owner PR review/merge
-  and separate exact-artifact operator authorization pending.
+  exact-package tests, byte-identical in-memory rebuild). Owner merged PR #30
+  (`1408df9` verified); exact archive and entry hashes matched. Separate
+  exact-artifact operator authorization remains pending.
 
 ## Separate operator gate — not authorized yet
 

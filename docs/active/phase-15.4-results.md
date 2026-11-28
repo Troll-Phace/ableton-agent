@@ -196,6 +196,8 @@ framework validator and 14/14 framework tests PASS. Prior exact C3 artifact
 hashes all match. SDK archive/docs remain local, no new historical allowance.
 Independent close review PASS: 11/11 exact-package tests, byte-identical
 in-memory rebuild, historical C3 hashes matched and no unsupported operations.
-Owner PR review/merge pending; no installed exercise yet. C3 remains
+Anthony merged [PR #30](https://github.com/Troll-Phace/ableton-agent/pull/30)
+(`1408df9` verified); reviewed archive and entry hashes matched. No installed
+exercise yet. C3 remains
 BLOCKED; no capability, transport, companion or production conclusion follows
 from this offline modal-only checkpoint.
