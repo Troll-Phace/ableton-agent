@@ -34,6 +34,48 @@ const BUILD_ID =
     ? __BRIDGE_PROOF_BUILD_ID__
     : "unbuilt";
 
+// Fixed diagnostic vocabulary, separate from the existing outcome/status contract.
+// No exception, URL, nonce, request, or SDK argument enters these records.
+type LaunchDiagnostic =
+  | "launch_started"
+  | "controller_ready"
+  | "template_check_started"
+  | "template_checked"
+  | "imports_started"
+  | "http_import_ready"
+  | "http_import_failed"
+  | "crypto_import_ready"
+  | "crypto_import_failed"
+  | "imports_ready"
+  | "csrf_started"
+  | "csrf_ready"
+  | "script_nonce_started"
+  | "script_nonce_ready"
+  | "handler_create_started"
+  | "handler_created"
+  | "http_create_started"
+  | "http_created"
+  | "http_configured"
+  | "bind_started"
+  | "listen_call_started"
+  | "listen_call_returned"
+  | "bind_confirmed"
+  | "address_validated"
+  | "modal_setup_started"
+  | "modal_call_started"
+  | "modal_call_returned"
+  | "listener_not_acquired"
+  | "listener_close_confirmed"
+  | "listener_close_unconfirmed";
+
+function logLaunch(diagnostic: LaunchDiagnostic): void {
+  try {
+    console.info(PREFIX, JSON.stringify({ buildId: BUILD_ID, diagnostic }));
+  } catch {
+    // Diagnostics must not alter the observed operation or its failure path.
+  }
+}
+
 type Context = ExtensionContext<"1.0.0">;
 
 export type BridgeProofControlAction =
@@ -346,6 +388,7 @@ export async function startBridgeProofModalControl(
       const listener = server;
       server = undefined;
       if (!listener) {
+        logLaunch("listener_not_acquired");
         resolve();
         return;
       }
@@ -361,6 +404,9 @@ export async function startBridgeProofModalControl(
         if (finished) return;
         finished = true;
         if (timer !== undefined) clearTimeout(timer);
+        logLaunch(
+          confirmed ? "listener_close_confirmed" : "listener_close_unconfirmed"
+        );
         if (confirmed) resolve();
         else rejectClose(new Error("cleanup_failed"));
       };
@@ -394,20 +440,56 @@ export async function startBridgeProofModalControl(
     return closeTask;
   };
   try {
+    logLaunch("template_check_started");
     if (
       !html ||
       !html.includes("__BRIDGE_PROOF_CSRF__") ||
       !html.includes("__BRIDGE_PROOF_SCRIPT_NONCE__")
     )
       throw new Error("control_failed");
+    logLaunch("template_checked");
+    logLaunch("imports_started");
     const [{ createServer }, { randomBytes }] = await Promise.all([
-      import("node:http"),
-      import("node:crypto"),
+      import("node:http").then(
+        (module) => {
+          logLaunch("http_import_ready");
+          return module;
+        },
+        (error: unknown) => {
+          logLaunch("http_import_failed");
+          throw error;
+        }
+      ),
+      import("node:crypto").then(
+        (module) => {
+          logLaunch("crypto_import_ready");
+          return module;
+        },
+        (error: unknown) => {
+          logLaunch("crypto_import_failed");
+          throw error;
+        }
+      ),
     ]);
+    logLaunch("imports_ready");
     // Only the transient modal-control tokens are generated, never a C2 ticket.
+    logLaunch("csrf_started");
     const csrf = randomBytes(32).toString("hex");
+    logLaunch("csrf_ready");
+    logLaunch("script_nonce_started");
     const scriptNonce = randomBytes(16).toString("hex");
+    logLaunch("script_nonce_ready");
     let origin = "";
+    logLaunch("handler_create_started");
+    const handler = createBridgeProofControlHandler(
+      controller,
+      () => origin,
+      csrf,
+      scriptNonce,
+      html
+    );
+    logLaunch("handler_created");
+    logLaunch("http_create_started");
     const listener = createServer(
       {
         maxHeaderSize: CONTROL_HEADER_BYTES,
@@ -415,15 +497,10 @@ export async function startBridgeProofModalControl(
         requestTimeout: CONTROL_DEADLINE_MS,
         keepAliveTimeout: 1000,
       },
-      createBridgeProofControlHandler(
-        controller,
-        () => origin,
-        csrf,
-        scriptNonce,
-        html
-      )
+      handler
     );
     server = listener;
+    logLaunch("http_created");
     listener.maxHeadersCount = 0;
     listener.maxConnections = 4;
     listener.maxRequestsPerSocket = 1;
@@ -442,6 +519,8 @@ export async function startBridgeProofModalControl(
         void close().catch(() => undefined);
       }
     });
+    logLaunch("http_configured");
+    logLaunch("bind_started");
     await new Promise<void>((resolve, rejectListen) => {
       let settled = false;
       const finish = (error?: Error): void => {
@@ -459,6 +538,7 @@ export async function startBridgeProofModalControl(
       );
       listener.once("error", failed);
       try {
+        logLaunch("listen_call_started");
         listener.listen(
           { host: BRIDGE_PROOF_HOST, port: 0, exclusive: true },
           () => {
@@ -473,10 +553,12 @@ export async function startBridgeProofModalControl(
             finish();
           }
         );
+        logLaunch("listen_call_returned");
       } catch (error) {
         finish(error instanceof Error ? error : new Error("control_failed"));
       }
     });
+    logLaunch("bind_confirmed");
     const address = listener.address();
     if (
       !address ||
@@ -485,6 +567,7 @@ export async function startBridgeProofModalControl(
     )
       throw new Error("control_failed");
     origin = "http://" + BRIDGE_PROOF_HOST + ":" + String(address.port);
+    logLaunch("address_validated");
     return { url: origin + "/", close };
   } catch (error) {
     try {
@@ -531,14 +614,17 @@ export async function registerBridgeProofFixture(
       let timedOut = false;
       let failed = false;
       try {
+        logLaunch("launch_started");
         const instance =
           options.createController?.() ?? new BridgeProofController({ report });
         controller = instance;
+        logLaunch("controller_ready");
         const ipc = await (options.startControl
           ? options.startControl(instance)
           : startBridgeProofModalControl(instance, html));
         control = ipc;
         if (disposed) return;
+        logLaunch("modal_setup_started");
         if (
           typeof setTimeout !== "function" ||
           typeof clearTimeout !== "function"
@@ -556,7 +642,9 @@ export async function registerBridgeProofFixture(
           resolveLimit();
         }, BRIDGE_PROOF_LIMITS.modalMs);
         modalStarted = true;
+        logLaunch("modal_call_started");
         const modal = ctx.ui.showModalDialog(ipc.url, 540, 620);
+        logLaunch("modal_call_returned");
         const observe = async (): Promise<void> => {
           try {
             await modal;

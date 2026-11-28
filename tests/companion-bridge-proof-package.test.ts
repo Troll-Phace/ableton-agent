@@ -18,7 +18,7 @@ import { fakeBridgeSdk } from "./fixtures/companion-bridge-proof.js";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, "dist", "companion-bridge-proof");
-const version = "0.0.1";
+const version = "0.0.2";
 const archiveName = `ableton-companion-bridge-proof-${version}.ablx`;
 const sha = (bytes: string | Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
@@ -150,7 +150,7 @@ function validateStage(path: string): string {
   const stagePath = resolve(root, path);
   if (
     dirname(stagePath) !== dist ||
-    !/^stage-0\.0\.1-c3-[0-9a-f]{16}-[A-Za-z0-9]+$/.test(
+    !/^stage-0\.0\.2-c3-[0-9a-f]{16}-[A-Za-z0-9]+$/.test(
       stagePath.slice(dist.length + 1)
     )
   )
@@ -451,6 +451,216 @@ describe("C3 independent isolated fixture package", () => {
     expect(f.require).not.toHaveBeenCalled();
     expect(f.fetch).not.toHaveBeenCalled();
     expect(forbidden).not.toHaveBeenCalled();
+  });
+
+  const controlStart = [
+    "launch_started",
+    "controller_ready",
+    "template_check_started",
+  ];
+  const importStart = [...controlStart, "template_checked", "imports_started"];
+  const postImports = [
+    "imports_ready",
+    "csrf_started",
+    "csrf_ready",
+    "script_nonce_started",
+    "script_nonce_ready",
+    "handler_create_started",
+    "handler_created",
+    "http_create_started",
+    "http_created",
+    "http_configured",
+    "bind_started",
+    "listen_call_started",
+    "listen_call_returned",
+    "bind_confirmed",
+    "address_validated",
+    "modal_setup_started",
+    "modal_call_started",
+    "modal_call_returned",
+  ];
+  it.each([
+    [
+      "template",
+      controlStart,
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "http_import",
+      importStart,
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "crypto_import",
+      importStart,
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "csrf",
+      [...importStart, ...postImports.slice(0, 2)],
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "script_nonce",
+      [...importStart, ...postImports.slice(0, 4)],
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "handler",
+      [...importStart, ...postImports.slice(0, 6)],
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "http_create",
+      [...importStart, ...postImports.slice(0, 8)],
+      "listener_not_acquired",
+      "control/control_failed",
+    ],
+    [
+      "http_configure",
+      [...importStart, ...postImports.slice(0, 9)],
+      "listener_close_unconfirmed",
+      "control/cleanup_failed",
+    ],
+    [
+      "bind",
+      [...importStart, ...postImports.slice(0, 12)],
+      "listener_close_unconfirmed",
+      "control/cleanup_failed",
+    ],
+    [
+      "address",
+      [...importStart, ...postImports.slice(0, 14)],
+      "listener_close_confirmed",
+      "control/control_failed",
+    ],
+    [
+      "modal_reject",
+      [...importStart, ...postImports],
+      "listener_close_confirmed",
+      "modal/modal_failed",
+    ],
+    [
+      "success",
+      [...importStart, ...postImports],
+      "listener_close_confirmed",
+      "cleanup/closed",
+    ],
+  ] as const)(
+    "diagnoses the actual packaged control startup: %s",
+    (scenario, expected, cleanupCode, failureCode) => {
+      const output = execFileSync(
+        process.execPath,
+        [
+          "--experimental-vm-modules",
+          "--disable-warning=ExperimentalWarning",
+          "--import",
+          "tsx",
+          "tests/fixtures/companion-bridge-proof-launch.ts",
+          join(host, "extension.js"),
+          scenario,
+          hostInventory.buildId,
+        ],
+        {
+          cwd: root,
+          env: { PATH: process.env.PATH ?? "" },
+          encoding: "utf8",
+          timeout: 10000,
+        }
+      );
+      const result = parseJson<{
+        diagnosticCodes: string[];
+        statusCodes: string[];
+        imports: string[];
+        createCalls: number;
+        nonceCalls: number;
+        modalCalls: number;
+      }>(output);
+      expect(
+        result.diagnosticCodes.filter(
+          (code) => !/^(http|crypto)_import_(ready|failed)$/.test(code)
+        )
+      ).toEqual([...expected, cleanupCode]);
+      const importObservations = result.diagnosticCodes.filter((code) =>
+        /^(http|crypto)_import_(ready|failed)$/.test(code)
+      );
+      expect(importObservations.sort()).toEqual(
+        scenario === "template"
+          ? []
+          : [
+              scenario === "crypto_import"
+                ? "crypto_import_failed"
+                : "crypto_import_ready",
+              scenario === "http_import"
+                ? "http_import_failed"
+                : "http_import_ready",
+            ]
+      );
+      expect(result.imports).toEqual(
+        scenario === "template" ? [] : ["node:http", "node:crypto"]
+      );
+      expect(result.statusCodes).toContain(failureCode);
+      expect(result.statusCodes[0]).toBe("activation/ready");
+      expect(result.createCalls).toBe(
+        expected.includes("http_create_started") ? 1 : 0
+      );
+      expect(result.nonceCalls).toBe(
+        expected.includes("script_nonce_started")
+          ? 2
+          : expected.includes("csrf_started")
+            ? 1
+            : 0
+      );
+      expect(result.modalCalls).toBe(
+        expected.includes("modal_call_started") ? 1 : 0
+      );
+    },
+    15000
+  );
+
+  it("opens and closes the normal packaged modal control with the default Node loader", async () => {
+    const f = loadHost();
+    const sdk = fakeBridgeSdk();
+    const handle = await f.entry.registerBridgeProofFixture(sdk.context);
+    try {
+      expect(f.log).toHaveBeenCalledTimes(1);
+      (await sdk.command.promise)(sdk.fakeSelection);
+      await sdk.modalOpened.promise;
+      const url = sdk.showModalDialog.mock.calls[0][0];
+      expect(url).toMatch(/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}\/$/);
+      const response = await fetch(new URL("status", url));
+      expect(response.ok).toBe(true);
+      await response.arrayBuffer();
+      sdk.modal.resolve();
+      await handle.dispose();
+      await expect(fetch(new URL("status", url))).rejects.toThrow();
+      const rows = f.log.mock.calls.map(([, line]) =>
+        parseJson<{ buildId: string; diagnostic?: string }>(line as string)
+      );
+      expect(rows.every((row) => row.buildId === hostInventory.buildId)).toBe(
+        true
+      );
+      expect(
+        rows
+          .flatMap((row) => (row.diagnostic ? [row.diagnostic] : []))
+          .filter((code) => !/^(http|crypto)_import_(ready|failed)$/.test(code))
+      ).toEqual([...importStart, ...postImports, "listener_close_confirmed"]);
+      expect(
+        f.log.mock.calls.every(([, line]) => !(line as string).includes(url))
+      ).toBe(true);
+      expect(sdk.forbidden).not.toHaveBeenCalled();
+      expect(f.require).not.toHaveBeenCalled();
+      expect(f.fetch).not.toHaveBeenCalled();
+    } finally {
+      sdk.modal.resolve();
+      await handle.dispose();
+    }
   });
 
   it("loads bundled C2 dependencies only when the fake modal explicitly prepares capabilities", async () => {

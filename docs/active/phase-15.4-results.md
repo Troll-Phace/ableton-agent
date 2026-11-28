@@ -36,3 +36,36 @@ Independent test engineer: 27 additional tests, 614/614 focused, TypeScript/lint
 | Companion start, pairing, marker, final ACK, cancellation, peer disconnect and cleanup | NOT RUN: standalone companion not started; no operator ticket issued or consumed, no C2 channel roundtrip or live teardown proof. |
 
 The installed-host bridge gate remains blocked at control setup before modal launch. A leading diagnostic hypothesis is a difference in the built fixture's dynamic imports; this is not an observed failing operation or confirmed root cause. Offline evidence above remains valid for its exact reviewed diff, not as evidence of installed-host functionality. No sign-in, account/credential access, provider request, budget change, actual Set inspection/mutation by the fixture, tool operation, alternate transport or permission workaround occurred. No production integration or live cancellation success is established. Stop dependent work; any diagnosis or subsequent exercise is a separate bounded step, not an automatic retry or proof of a particular root cause.
+
+
+## 15.4C3 launch diagnostic — reviewed offline checkpoint
+
+2026-11-28: verified owner-merged results-only PR #24 (`be95fc1`); clean main
+fast-forwarded before cutting `phase/15.4c3-launch-diagnostics`. Owner requested
+bounded diagnostics only. Version 0.0.2 `c3-b76dd9313a69935e` adds fixed,
+build-tagged records for template, concurrent builtin import outcomes, transient
+nonce generation, HTTP handler/server setup, listen and address validation,
+SDK modal call and existing listener cleanup outcomes. No raw error text,
+nonces, URLs, SDK arguments, or user data; no changes to dynamic import build
+settings, transport, existing status/error classification, deny behavior or
+teardown decisions. The emitted host still uses native dynamic imports of
+`node:http` and `node:crypto`; no workaround attempted.
+
+Exact reviewed stage and SHA-256 values in the [launch-only runbook](phase-15.4c3-runbook.md#reviewed-launch-only-diagnostic-fixture-owner-approval-required).
+Packaged tests use fake SDK activation and the actual bundled callback; local
+Node module injection independently fails template, each import, each nonce,
+handler creation, HTTP creation/configuration, listen, address and SDK modal
+rejection. Normal default-loader setup reaches the fake modal, serves fixed
+loopback status, then closes; exact listener shutdown checked offline. No
+listener is opened on activation, unknown close remains terminal, and fixed
+records do not contain exception details or modal URL. Exact artifact package
+suite 20/20 (+13), full Vitest 1927/1927 (55 files, 12.03s), lint, composite TS,
+`npm run build:dev` (existing CJS `import.meta` warning), targeted Prettier,
+framework validator and 14/14 framework tests PASS. Independent close review
+PASS: 17/17 selected package tests including all 13 new cases; exact artifact
+hashes matched before and after review; no build-setting or host behavior
+changes. Owner PR review/merge pending. No installation, operator retry,
+ticket, real provider/account/credential,
+Set operation or historical allowance changes. Installed C3 remains BLOCKED;
+root operation and listener state on the 0.0.1 host remain unknown. Live host
+behavior of 0.0.2 is unverified.

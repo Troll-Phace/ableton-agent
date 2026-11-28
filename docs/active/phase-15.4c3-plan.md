@@ -17,3 +17,17 @@ C3 isolated packaged proof passes 1914/1914 aggregate (+85), 82 C3 and 14 framew
 ## Installed operator checkpoint (2026-11-28)
 
 Owner merged PR #23 (`3781112`) and separately authorized the exact reviewed 0.0.1 artifacts and disposable empty Set. Artifact hashes, installation/restart on Live 12.4.25b2 and context-menu command visibility passed. Exact-build `ExtensionHost.txt` (`c3-7aebc2c8e9e93ae3`) showed one `activation/ready`, two `control/control_failed` and two `cleanup/closed` reports. Both command callbacks dispatched but control setup BLOCKED before `showModalDialog`; no matching fixture lines in Live `Log.txt`. The cleanup statuses are fixture reports only; the precise failed operation, actual listener state and root cause remain unverified. The built fixture's dynamic-import difference is a leading unconfirmed hypothesis, not an observed failure. Capabilities not run; companion not started; no ticket, marker/final ACK, cancellation, disconnection, verified cleanup, provider/account/credential or fixture Set operation. See [installed results](phase-15.4-results.md#154c3-installed-host-operator-checkpoint--blocked). The installed-host gate remains blocked; no implementation workaround or dependent production work.
+
+
+## Follow-up launch-only diagnostic (2026-11-28)
+
+Owner-merged installed results PR #24 verified (`be95fc1`). The owner requested
+investigation of the existing control startup, with no transport or dynamic
+import build-setting change. Diagnostic fixture 0.0.2 adds only fixed build-tagged
+checkpoints around normal startup and existing close outcomes, with offline
+actual package/fake SDK success and controlled operation failure tests. Do not
+infer root cause from offline tests. Independent close review PASS; owner PR
+review/merge pending. Any installed launch-only diagnostic requires separate exact artifact
+authorization, and no companion launch, pairing, capability check or provider
+operation is included. [Offline checkpoint](phase-15.4-results.md#154c3-launch-diagnostic--reviewed-offline-checkpoint)
+and [launch-only runbook](phase-15.4c3-runbook.md#reviewed-launch-only-diagnostic-fixture-owner-approval-required).
