@@ -145,8 +145,9 @@ composite TypeScript, `npm run build`, `npm run build:dev` (existing CJS
 framework tests PASS. The prior exact 0.0.1 and 0.0.2 C3 extension and companion
 artifact hashes all still match. Independent close review PASS: 779 independent
 tests, production/dev builds, lint, composite TS and framework checks; exact
-local package lock integrity and prior artifact hashes verified. Owner PR
-review/merge pending. No transport or
+local package lock integrity and prior artifact hashes verified. Anthony merged
+[PR #29](https://github.com/Troll-Phace/ableton-agent/pull/29) (`bf02805` verified).
+No transport or
 bundle configuration change, installed retry, actual host capability result,
 ticket, account or provider/Set operation, or historical budget change.
 The observed installed C3 import failure remains blocked; this dependency
