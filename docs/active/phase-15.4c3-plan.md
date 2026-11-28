@@ -12,4 +12,8 @@ Separate package script, ignored dist/companion-bridge-proof with versioned .abl
 
 ## Offline checkpoint
 
-C3 isolated packaged proof passes 1914/1914 aggregate (+85), 82 C3 and 14 framework; independent teardown correction/re-review PASS, exact package identities in results/runbook. No actual installed-host or real provider operation authorized. Owner PR gate, then separate operator authorization.
+C3 isolated packaged proof passes 1914/1914 aggregate (+85), 82 C3 and 14 framework; independent teardown correction/re-review PASS, exact package identities in results/runbook. This offline checkpoint did not authorize actual installed-host or real provider operation. Owner PR gate, then separate operator authorization.
+
+## Installed operator checkpoint (2026-11-28)
+
+Owner merged PR #23 (`3781112`) and separately authorized the exact reviewed 0.0.1 artifacts and disposable empty Set. Artifact hashes, installation/restart on Live 12.4.25b2 and context-menu command visibility passed. Exact-build `ExtensionHost.txt` (`c3-7aebc2c8e9e93ae3`) showed one `activation/ready`, two `control/control_failed` and two `cleanup/closed` reports. Both command callbacks dispatched but control setup BLOCKED before `showModalDialog`; no matching fixture lines in Live `Log.txt`. The cleanup statuses are fixture reports only; the precise failed operation, actual listener state and root cause remain unverified. The built fixture's dynamic-import difference is a leading unconfirmed hypothesis, not an observed failure. Capabilities not run; companion not started; no ticket, marker/final ACK, cancellation, disconnection, verified cleanup, provider/account/credential or fixture Set operation. See [installed results](phase-15.4-results.md#154c3-installed-host-operator-checkpoint--blocked). The installed-host gate remains blocked; no implementation workaround or dependent production work.
