@@ -245,5 +245,41 @@ BLOCKED at both lazy builtin imports; neither their rejection cause nor actual
 listener state is established by this exercise. No source/build/host change,
 retry, workaround or production work. Independent documentation review PASS:
 three intended documents, all eight changed links, framework validator and
-14/14 framework tests. Owner PR review/merge pending; further disposition
+14/14 framework tests. Anthony merged results-only [PR #31](https://github.com/Troll-Phace/ableton-agent/pull/31)
+(`f3b5fce` verified); further disposition
 requires separate owner review. See [completed operator exercise](phase-15.4-modal-only-runbook.md#authorized-installed-exercise-2026-11-28).
+
+
+## Modal-only return-envelope correction (offline checkpoint)
+
+2026-11-28: results-only PR #31 owner merged (`f3b5fce` verified), main
+reconciled. Owner directed a narrowly scoped documented modal return-envelope
+correction on `phase/15.4-modal-only-return-envelope`. The original page sent
+its fixed result string directly; the ordinary documented return request uses
+an envelope with the close-and-return method and one string parameter. The
+original permissive fake bridge resolved bare strings and therefore failed to
+exercise this contract. The corrected page sends the documented envelope once
+on the existing applicable platform handler, without fallback, preserving the
+exact host marker comparison, command reservation, diagnostic codes, package
+graph and all production/C3 code. No confidential SDK source or reference
+materials included. The observed source mismatch is not proof of the exact
+installed failure cause; actual corrected closure and return remain unverified.
+
+Exact reviewed 0.0.2 `modal-758d11aa95299cd9` package and entry hashes in
+[runbook](phase-15.4-modal-only-runbook.md#corrected-return-envelope-fixture-reviewed-offline-owner-approval-required).
+Actual packaged page tests use a strict simulated bridge accepting only the
+documented envelope, reject the historical bare string and malformed requests,
+and confirm that a valid envelope containing another string still fails the
+unchanged host comparison. Focused exact package 13/13 (+2). Lint, composite
+TS, targeted formatting, production/dev builds (existing CJS `import.meta`
+warning), framework validator and 14/14 framework tests PASS. The initial
+aggregate run passed 1939/1940; the unchanged C3 archive-inspection test took
+7.608s and exceeded its existing 5s timeout. Full rerun with `--maxWorkers=2`
+and unchanged assertions/timeouts passed 1940/1940 (56 files, 81.93s),
+including 20/20 C3 package cases. No source/test change to C3 was made.
+No network or actual host operations; earlier modal-only and C3 artifact
+hashes matched. Independent close review PASS on all six intended files,
+exact archive and entry hashes, 13/13 package and 14/14 framework tests,
+and full-suite rerun 1940/1940 with unchanged assertions/timeouts. Owner PR
+review/merge pending; no installed retry, companion pairing, provider/account/Set
+access or historical allowance change. C3 remains BLOCKED independently.

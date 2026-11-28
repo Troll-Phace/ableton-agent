@@ -9,7 +9,7 @@ import type { ActivationContext } from "@ableton-extensions/sdk";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, "dist", "modal-only-diagnostic");
-const version = "0.0.1";
+const version = "0.0.2";
 const sdkVersion = "1.0.0-beta.1";
 const archiveName = `ableton-modal-only-diagnostic-${version}.ablx`;
 const hostSource = "src/extension/modal-only-diagnostic/index.ts";
@@ -62,7 +62,7 @@ function checkStage(path: string) {
   const selected = resolve(root, path);
   if (
     dirname(selected) !== dist ||
-    !/^stage-0\.0\.1-modal-[a-f0-9]{16}-[a-zA-Z0-9]+$/.test(
+    !/^stage-0\.0\.2-modal-[a-f0-9]{16}-[a-zA-Z0-9]+$/.test(
       selected.slice(dist.length + 1)
     )
   )
@@ -206,6 +206,27 @@ function loadPackage() {
     modalHtml,
   };
 }
+// Model the documented bridge contract, not a permissive direct resolve.
+// A bare string or malformed request must leave the modal promise pending.
+const expectedEnvelope = { method: "close_and_send", params: [marker] };
+function strictCloseBridge(settle: (value: string) => void) {
+  return vi.fn((message: unknown): boolean => {
+    if (!message || typeof message !== "object" || Array.isArray(message))
+      return false;
+    const row = message as Record<string, unknown>;
+    if (
+      Object.keys(row).sort().join(",") !== "method,params" ||
+      row.method !== "close_and_send" ||
+      !Array.isArray(row.params) ||
+      row.params.length !== 1 ||
+      typeof row.params[0] !== "string"
+    )
+      return false;
+    settle(row.params[0]);
+    return true;
+  });
+}
+
 function executePage(html: string, window: object) {
   const match = /<script>([\s\S]*?)<\/script>/.exec(html);
   if (!match) throw new Error("Missing fixed inline script");
@@ -337,13 +358,13 @@ describe("isolated modal-only diagnostic exact package", () => {
       "command_started",
       "modal_call_returned",
     ]);
-    const bridge = vi.fn((value: string) => resolve(value));
+    const bridge = strictCloseBridge(resolve);
     const page = executePage(html, {
       webkit: { messageHandlers: { live: { postMessage: bridge } } },
     });
     page.click();
     page.click();
-    expect(bridge).toHaveBeenCalledExactlyOnceWith(marker);
+    expect(bridge).toHaveBeenCalledExactlyOnceWith(expectedEnvelope);
     expect(page.button.disabled).toBe(true);
     expect(page.forbidden).not.toHaveBeenCalled();
     await vi.waitFor(() =>
@@ -428,16 +449,73 @@ describe("isolated modal-only diagnostic exact package", () => {
     await f.activate();
     f.invoke();
     const [, , , settle] = f.showModalDialog.mock.calls[0];
-    const bridge = vi.fn((value: string) => settle(value));
+    const bridge = strictCloseBridge(settle);
     const page = executePage(f.modalHtml(), {
       chrome: { webview: { postMessage: bridge } },
     });
     page.click();
     page.click();
-    expect(bridge).toHaveBeenCalledExactlyOnceWith(marker);
+    expect(bridge).toHaveBeenCalledExactlyOnceWith(expectedEnvelope);
     expect(page.forbidden).not.toHaveBeenCalled();
     await vi.waitFor(() =>
       expect(f.codes().at(-1)).toBe("modal_marker_matched")
+    );
+  });
+  it("rejects the historical bare marker and malformed requests, then resolves the actual bundled page's documented envelope", async () => {
+    const f = loadPackage();
+    await f.activate();
+    f.invoke();
+    const [, , , settle] = f.showModalDialog.mock.calls[0];
+    const bridge = strictCloseBridge(settle);
+    // The previous page sent this bare value directly. None of these invalid
+    // packets may settle the simulated modal, even if they contain the marker.
+    for (const invalid of [
+      marker,
+      JSON.stringify(expectedEnvelope),
+      { method: "close_and_send" },
+      { method: "other", params: [marker] },
+      { method: "close_and_send", params: [] },
+      { method: "close_and_send", params: [marker, marker] },
+      { method: "close_and_send", params: [1] },
+      { ...expectedEnvelope, extra: true },
+    ]) {
+      expect(bridge(invalid)).toBe(false);
+    }
+    await Promise.resolve();
+    expect(f.codes()).toEqual([
+      "activation_ready",
+      "command_started",
+      "modal_call_returned",
+    ]);
+    bridge.mockClear();
+    const page = executePage(f.modalHtml(), {
+      webkit: { messageHandlers: { live: { postMessage: bridge } } },
+    });
+    page.click();
+    page.click();
+    expect(bridge).toHaveBeenCalledExactlyOnceWith(expectedEnvelope);
+    expect(bridge.mock.results[0].value).toBe(true);
+    await vi.waitFor(() =>
+      expect(f.codes()).toEqual([
+        "activation_ready",
+        "command_started",
+        "modal_call_returned",
+        "modal_marker_matched",
+      ])
+    );
+    expect(f.forbidden).not.toHaveBeenCalled();
+    expect(page.forbidden).not.toHaveBeenCalled();
+  });
+  it("a well-formed envelope carrying a different string still fails the host's exact comparison", async () => {
+    const f = loadPackage();
+    await f.activate();
+    f.invoke();
+    const bridge = strictCloseBridge(f.showModalDialog.mock.calls[0][3]);
+    expect(bridge({ method: "close_and_send", params: [marker + "!"] })).toBe(
+      true
+    );
+    await vi.waitFor(() =>
+      expect(f.codes().at(-1)).toBe("modal_marker_mismatch")
     );
   });
   it("missing or throwing page bridge fails visibly without retry or fallback", async () => {
@@ -459,7 +537,7 @@ describe("isolated modal-only diagnostic exact package", () => {
     });
     page.click();
     page.click();
-    expect(fail).toHaveBeenCalledExactlyOnceWith(marker);
+    expect(fail).toHaveBeenCalledExactlyOnceWith(expectedEnvelope);
     expect(unused).not.toHaveBeenCalled();
     expect(page.status.textContent).toBe("Close action unavailable.");
     expect(page.forbidden).not.toHaveBeenCalled();

@@ -66,3 +66,34 @@ operation. All prior C3 evidence remains unchanged. See [results](phase-15.4-res
 
 Stop here. No replay, alternate transport, permission workaround, host change
 or further exercise unless separately authorized.
+
+
+## Corrected return-envelope fixture (reviewed offline; owner approval required)
+
+Version `0.0.2`; build `modal-758d11aa95299cd9`.
+Local ignored stage
+`dist/modal-only-diagnostic/stage-0.0.2-modal-758d11aa95299cd9-NsgLCW`.
+Archive `ableton-modal-only-diagnostic-0.0.2.ablx` SHA-256
+`d2ed021935618ebee7e37107d9dfc3f077efd1fffca6f3baebaa3dedc6034719`;
+bundled entry SHA-256
+`0d874b4195be4a2b7c6711d9ce27272d28e18dd1d62c4d901f67b0f3d518b74b`.
+
+The previous page posted a bare fixed string. This version uses only the
+SDK's documented close-and-return request envelope, with that one fixed string
+as its only result parameter, on both existing platform handlers. It retains
+one send per click, no fallback if sending throws, exact host string equality,
+unchanged status codes and the same isolated dependency graph. The offline
+fake host now rejects a bare string and malformed requests rather than
+unconditionally settling the modal promise. This identifies a contract
+mismatch in 0.0.1 source; it does not prove the installed failure cause or
+0.0.2 behavior in Live. Historical 0.0.1 and C3 artifacts stay unchanged.
+
+Independent close review PASS (13/13 package and 14/14 framework tests,
+exact archive and entry hashes, full-suite rerun 1940/1940 verified). Owner PR
+review/merge and separate approval of this exact archive are required before
+a new installed exercise. Do not install now. If
+separately authorized later, use the same bounded command→display→one click→
+fixed marker/closure procedure above, with the exact new build identity. Stop
+at any failure; no retry or host/transport/workaround changes. No companion,
+network, ticket, provider or Set access is in scope. C3 remains independently
+blocked at its observed builtin imports.
