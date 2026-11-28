@@ -116,7 +116,7 @@ export function probeNativeGlobals(deps: HostProbeDependencies): ProbeResult {
     nodeVersion: /^\d+\.\d+\.\d+$/.test(deps.nodeVersion ?? "")
       ? (deps.nodeVersion ?? "unknown")
       : "unknown",
-    sdkVersion: "1.0.0-beta.0",
+    sdkVersion: "1.0.0-beta.1",
   };
   const ok =
     measurements.fetch &&

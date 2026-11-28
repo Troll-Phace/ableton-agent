@@ -12,7 +12,7 @@ contracts). Tests use Vitest and fake SDK/API seams. See
 
 ## Checks and live boundaries
 
-- Use the declared Node engine (`>=24.14.1`) and the existing lockfile.
+- Use the declared Node engine (`>=24.16.0`), pinned Ableton SDK/CLI `1.0.0-beta.1`, and the existing lockfile. The installed Live host version is a separate runtime observation.
 - Headless gate: `npm run lint && npm test`. This includes the local schema
   tests. `npm run validate:tools` is a separate, networked Anthropic schema probe
   that reads API credentials and requires explicit live authorization.

@@ -1103,7 +1103,7 @@ export function activate(
       result("activation", "pass", "initialized", {
         version: VERSION,
         buildId: BUILD_ID,
-        sdkVersion: "1.0.0-beta.0",
+        sdkVersion: "1.0.0-beta.1",
       })
     );
     let open = false;

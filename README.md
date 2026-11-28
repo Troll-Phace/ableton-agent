@@ -10,11 +10,13 @@ Learn about building extensions: https://ableton.github.io/extensions-sdk/
 
 ## Setup
 
-Obtain the pinned Ableton Extensions SDK and CLI version `1.0.0-beta.0` from
+Use Node.js 24.16.0 or later.
+
+Obtain the pinned Ableton Extensions SDK and CLI version `1.0.0-beta.1` from
 [Ableton’s official SDK resources](https://ableton.github.io/extensions-sdk/) under
 Ableton’s terms. Place the two original package archives in the local
-`vendor/` directory as `ableton-extensions-sdk-1.0.0-beta.0.tgz` and
-`ableton-extensions-cli-1.0.0-beta.0.tgz`, then run `npm ci`. These archives
+`vendor/` directory as `ableton-extensions-sdk-1.0.0-beta.1.tgz` and
+`ableton-extensions-cli-1.0.0-beta.1.tgz`, then run `npm ci`. These archives
 are intentionally not distributed with the project source.
 
 The path to Ableton Live's Extension Host module is stored in `.env` as

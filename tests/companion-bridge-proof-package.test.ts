@@ -86,7 +86,7 @@ const builtins = [
 ];
 const sdkPackage = {
   name: "@ableton-extensions/sdk",
-  version: "1.0.0-beta.0",
+  version: "1.0.0-beta.1",
   license: "SEE LICENSE IN LICENSE.md",
   file: "LICENSE.md",
 };
