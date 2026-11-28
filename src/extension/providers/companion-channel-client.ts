@@ -23,12 +23,13 @@ import {
   closeSyntheticSocket,
   sendPairingMessage,
   textFrame,
+  type SyntheticCleanupResult,
 } from "../../companion/channel/socket-endpoint.js";
 
 export interface SyntheticCompanionChannel {
   selection: ChannelSelection;
   endpoint: CompanionChannelEndpoint;
-  close(): Promise<void>;
+  close(): Promise<SyntheticCleanupResult>;
 }
 
 /** Connect only to the explicitly passed ephemeral 127.0.0.1 fixture.
@@ -78,8 +79,13 @@ export async function connectSyntheticCompanionChannel(
       const closed = closeSyntheticSocket(socket, 1008);
       cleanup();
       const settle = async (): Promise<void> => {
-        await closed;
-        reject(new ChannelFault(code));
+        if ((await closed) === "confirmed") reject(new ChannelFault(code));
+        else
+          reject(
+            Object.assign(new Error("cleanup_failed"), {
+              code: "cleanup_failed",
+            })
+          );
       };
       void settle();
     };
@@ -168,7 +174,7 @@ export async function connectSyntheticCompanionChannel(
           async close() {
             clearTimeout(lifetime);
             endpoint.disconnect();
-            await closeSyntheticSocket(socket);
+            return await closeSyntheticSocket(socket);
           },
         });
       } catch (error) {

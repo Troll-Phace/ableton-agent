@@ -23,7 +23,9 @@ import {
   type PairingKeys,
 } from "./pairing.js";
 
-const closures = new WeakMap<WebSocket, Promise<void>>();
+export type SyntheticCleanupResult = "confirmed" | "unknown";
+
+const closures = new WeakMap<WebSocket, Promise<SyntheticCleanupResult>>();
 
 function ignoreSocketError(): void {
   // Never propagate socket error text, which can contain network metadata.
@@ -33,42 +35,48 @@ function ignoreSocketError(): void {
 export function closeSyntheticSocket(
   socket: WebSocket,
   code = 1000
-): Promise<void> {
-  if (socket.readyState === WebSocket.CLOSED) return Promise.resolve();
+): Promise<SyntheticCleanupResult> {
   const prior = closures.get(socket);
   if (prior) return prior;
-  const close = new Promise<void>((resolve) => {
+  if (socket.readyState === WebSocket.CLOSED)
+    return Promise.resolve("confirmed");
+  const close = new Promise<SyntheticCleanupResult>((resolve) => {
     socket.on("error", ignoreSocketError);
     let finished = false;
-    const finish = (): void => {
+    let failed = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const finish = (observed: boolean): void => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
-      socket.off("close", finish);
-      resolve();
+      socket.off("close", onClose);
+      resolve(observed && !failed ? "confirmed" : "unknown");
     };
-    const timer = setTimeout(() => {
+    const onClose = (): void => finish(true);
+    const terminate = (): void => {
+      clearTimeout(timer);
+      timer = setTimeout(
+        () => finish(socket.readyState === WebSocket.CLOSED),
+        SYNTHETIC_COMPANION_LIMITS.shutdownMs
+      );
       try {
         socket.terminate();
       } catch {
-        // The local state has already ceased accepting messages.
-      } finally {
-        finish();
+        failed = true;
       }
-    }, SYNTHETIC_COMPANION_LIMITS.shutdownMs);
-    socket.once("close", finish);
+      if (socket.readyState === WebSocket.CLOSED) finish(true);
+    };
+    timer = setTimeout(terminate, SYNTHETIC_COMPANION_LIMITS.shutdownMs);
+    socket.once("close", onClose);
     try {
       if (socket.readyState === WebSocket.OPEN) socket.close(code);
-      else if (socket.readyState === WebSocket.CONNECTING) socket.terminate();
-      else if (socket.readyState === WebSocket.CLOSED) finish();
+      else if (socket.readyState === WebSocket.CONNECTING) terminate();
+      else if (socket.readyState === WebSocket.CLOSED) finish(true);
     } catch {
-      try {
-        socket.terminate();
-      } catch {
-        // Deadline still bounds cleanup.
-      }
+      failed = true;
+      terminate();
     }
-  });
+  }).catch((): SyntheticCleanupResult => "unknown");
   closures.set(socket, close);
   return close;
 }

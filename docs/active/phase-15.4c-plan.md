@@ -25,3 +25,5 @@ Independent tests: successful ordinary local synthetic text turn/final flush and
 ## C2 checkpoint
 
 27 new tests, full 1829/1829, 14 framework, lint/composite TS/build and independent close/targeted review PASS; picker/transport only synthetic local fixture. No real provider or installed Live; no production wiring, no account or budget operations. Owner review requested.
+
+Owner merged PR #22 522b7f2; [C3 plan](phase-15.4c3-plan.md) approved for offline fixture package only.

@@ -30,6 +30,7 @@
     "src/companion/**/*",
     "src/shared/provider.ts",
     "src/shared/companion-channel.ts",
+    "src/shared/companion-bridge-proof.ts",
     "src/shared/tools.ts",
     "src/shared/refs.ts"
   ]

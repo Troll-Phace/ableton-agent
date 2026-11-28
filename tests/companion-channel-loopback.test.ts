@@ -1,4 +1,9 @@
+import { EventEmitter } from "node:events";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
+import WebSocket from "ws";
+
+import { closeSyntheticSocket } from "../src/companion/channel/socket-endpoint.js";
 
 import {
   clearPairingKeys,
@@ -47,6 +52,56 @@ async function setup(...replies: Parameters<typeof makeScript>) {
   const pair = await openFixture(server, cleanup);
   return { ...script, ...pair, server };
 }
+
+describe("C2 ordinary socket teardown results (event-only doubles)", () => {
+  function closeFixture(termination: "settled" | "pending" | "thrown") {
+    const events = new EventEmitter();
+    const state: { readyState: number } = { readyState: WebSocket.OPEN };
+    const mock = Object.assign(events, state, {
+      close: vi.fn(() => {
+        mock.readyState = WebSocket.CLOSING;
+      }),
+      terminate: vi.fn(() => {
+        if (termination === "thrown")
+          throw new Error("ordinary termination failure");
+        if (termination === "settled") {
+          mock.readyState = WebSocket.CLOSED;
+          mock.emit("close");
+        }
+      }),
+    });
+    return { mock, socket: mock as unknown as WebSocket };
+  }
+
+  it("reports confirmed when ordinary forced termination observes closure", async () => {
+    vi.useFakeTimers();
+    const f = closeFixture("settled");
+    const close = closeSyntheticSocket(f.socket);
+    expect(closeSyntheticSocket(f.socket)).toBe(close);
+    expect(f.mock.close).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(SYNTHETIC_COMPANION_LIMITS.shutdownMs);
+    expect(await close).toBe("confirmed");
+    expect(f.mock.terminate).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(["pending", "thrown"] as const)(
+    "reports unknown when forced termination is %s at the close deadline",
+    async (termination) => {
+      vi.useFakeTimers();
+      const f = closeFixture(termination);
+      const close = closeSyntheticSocket(f.socket);
+      await vi.advanceTimersByTimeAsync(
+        SYNTHETIC_COMPANION_LIMITS.shutdownMs * 2,
+      );
+      expect(await close).toBe("unknown");
+      expect(f.mock.terminate).toHaveBeenCalledTimes(1);
+      expect(f.mock.readyState).not.toBe(WebSocket.CLOSED);
+      expect(closeSyntheticSocket(f.socket)).toBe(close);
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+});
 
 describe("C2 ordinary synthetic loopback channel", () => {
   it("pairs only on explicit connection, completes text and final ACK, then closes once", async () => {
@@ -105,8 +160,8 @@ describe("C2 ordinary synthetic loopback channel", () => {
     ]);
     expect(await pair.proxy.remoteStatus()).toBe("ready");
     await pair.proxy.close();
-    await pair.channel.close();
-    await server.close();
+    expect(await pair.channel.close()).toBe("confirmed");
+    expect(await server.close()).toBe("confirmed");
     expect(pair.proxy.status().state).toBe("closed");
     expect(script.provider.dispose).toHaveBeenCalledTimes(1);
   });

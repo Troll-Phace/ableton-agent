@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="bridge-proof-csrf" content="__BRIDGE_PROOF_CSRF__" />
+    <title>Ableton bridge proof</title>
+    <style nonce="__BRIDGE_PROOF_SCRIPT_NONCE__">
+      :root {
+        color-scheme: dark;
+        font:
+          14px system-ui,
+          sans-serif;
+        color: #e8e8e8;
+        background: #202124;
+      }
+      body {
+        margin: 0;
+        padding: 22px;
+      }
+      h1 {
+        font-size: 21px;
+        margin: 0 0 6px;
+      }
+      p {
+        line-height: 1.45;
+        margin: 8px 0 14px;
+      }
+      .muted {
+        color: #b7b9bf;
+        font-size: 12px;
+      }
+      .panel {
+        background: #2b2d31;
+        border: 1px solid #494b50;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 14px 0;
+      }
+      label {
+        display: block;
+        margin: 8px 0;
+      }
+      input {
+        box-sizing: border-box;
+        width: 100%;
+        background: #161719;
+        color: #fff;
+        border: 1px solid #62646a;
+        border-radius: 4px;
+        padding: 9px;
+        font: inherit;
+      }
+      button {
+        background: #454950;
+        color: #fff;
+        border: 1px solid #646870;
+        border-radius: 4px;
+        padding: 8px 11px;
+        margin: 6px 5px 0 0;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #outcome {
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      #evidence {
+        margin: 6px 0 0;
+        padding-left: 22px;
+        line-height: 1.5;
+      }
+      #status {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Credential-free bridge proof</h1>
+    <div class="muted">Reviewed fixture build: __BRIDGE_PROOF_BUILD_ID__</div>
+    <p>
+      Checks the isolated synthetic local companion channel. This fixture does
+      not inspect the Set, call tools, sign in, or contact an inference service.
+    </p>
+    <div class="panel">
+      <button id="prepare" type="button">Check host capabilities</button>
+      <label for="ticket">Manual one-use synthetic ticket</label>
+      <input
+        id="ticket"
+        type="password"
+        maxlength="2048"
+        autocomplete="off"
+        spellcheck="false"
+        autocapitalize="off"
+        placeholder="Paste the ticket manually"
+        disabled
+      />
+      <p class="muted">
+        Prepare a marker or pending ticket in the separately started fixture.
+        Paste it here and run within 30 seconds. Clear your clipboard yourself
+        after pasting. No automatic clipboard access.
+      </p>
+      <button id="run" type="button" disabled>Run fixed synthetic proof</button>
+      <button id="cancel" type="button" disabled>Cancel active proof</button>
+      <button id="stop" type="button">Stop fixture</button>
+    </div>
+    <div class="panel" role="status" aria-live="polite">
+      <div id="outcome">Idle</div>
+      <div id="status">Awaiting capability check.</div>
+      <ul id="evidence"></ul>
+    </div>
+    <p class="muted">
+      Close this modal when finished. A new pairing requires a new explicit
+      ticket; nothing is retried automatically.
+    </p>
+    <script nonce="__BRIDGE_PROOF_SCRIPT_NONCE__">
+      (() => {
+        "use strict";
+        const byId = (id) => document.getElementById(id);
+        const ticket = byId("ticket");
+        const prepare = byId("prepare");
+        const run = byId("run");
+        const cancel = byId("cancel");
+        const stop = byId("stop");
+        const result = byId("outcome");
+        const status = byId("status");
+        const evidence = byId("evidence");
+        const csrf = document.querySelector(
+          'meta[name="bridge-proof-csrf"]'
+        ).content;
+        const flags = {
+          capabilitiesReady: "Host capabilities ready",
+          ticketConsumed: "Synthetic ticket consumed",
+          paired: "Authenticated pairing",
+          opened: "Conversation opened",
+          fixedTextAppended: "Fixed text appended",
+          markerMatched: "Exact marker matched",
+          pendingDeltaObserved: "Fixed pending delta observed",
+          assistantCommitted: "Assistant commit staged",
+          finalAck: "Final commit acknowledged",
+          cancelRequested: "Cancel requested",
+          cancelObserved: "Cancellation observed",
+          peerDisconnected: "Peer disconnected",
+          cleanupComplete: "Cleanup completed",
+        };
+        let stopped = false;
+        let pollTimer;
+        let expiryTimer;
+        let sending = false;
+        let ready = false;
+        let active = false;
+        let cancellable = false;
+        let terminal = false;
+        function clearTicket() {
+          if (expiryTimer !== undefined) clearTimeout(expiryTimer);
+          expiryTimer = undefined;
+          ticket.value = "";
+          refreshButtons();
+        }
+        function refreshButtons() {
+          prepare.disabled = active || sending || terminal;
+          ticket.disabled = !ready || active || sending || terminal;
+          run.disabled = ticket.disabled || !ticket.value;
+          cancel.disabled = !cancellable || sending || terminal;
+          stop.disabled = sending || terminal;
+        }
+        function render(value) {
+          if (!value || typeof value !== "object" || !value.evidence) return;
+          const outcomes = [
+            "idle",
+            "ready",
+            "running",
+            "pass",
+            "blocked",
+            "failed",
+            "cancelled",
+            "closed",
+          ];
+          if (!outcomes.includes(value.outcome)) return;
+          result.textContent = value.outcome;
+          const fixed = (str) =>
+            typeof str === "string" && /^[a-z_]{1,40}$/.test(str)
+              ? str
+              : "unavailable";
+          status.textContent = fixed(value.stage) + " · " + fixed(value.code);
+          evidence.replaceChildren();
+          for (const [key, label] of Object.entries(flags)) {
+            if (value.evidence[key] === true) {
+              const item = document.createElement("li");
+              item.textContent = label;
+              evidence.appendChild(item);
+            }
+          }
+          ready = value.evidence.capabilitiesReady === true;
+          active = value.outcome === "running";
+          cancellable =
+            active &&
+            [
+              "pairing",
+              "open",
+              "append_text",
+              "turn",
+              "pending",
+              "completion",
+              "commit",
+              "final_ack",
+            ].includes(value.stage);
+          terminal = value.outcome === "closed";
+          if (active || terminal || !ready) clearTicket();
+          if (terminal) stopped = true;
+          refreshButtons();
+        }
+        function unavailable() {
+          result.textContent = "Unavailable";
+          status.textContent = "Control session unavailable.";
+          clearTicket();
+          terminal = true;
+          stopped = true;
+          refreshButtons();
+        }
+        async function poll() {
+          if (stopped) return;
+          try {
+            const response = await fetch("/status", {
+              cache: "no-store",
+              credentials: "same-origin",
+            });
+            if (!response.ok) throw new Error("status");
+            render(await response.json());
+          } catch {
+            unavailable();
+          }
+          if (!stopped) pollTimer = setTimeout(poll, 750);
+        }
+        async function action(value) {
+          if (sending || terminal) return;
+          sending = true;
+          refreshButtons();
+          try {
+            const response = await fetch("/action", {
+              method: "POST",
+              credentials: "same-origin",
+              cache: "no-store",
+              headers: {
+                "content-type": "application/json",
+                "x-bridge-proof-csrf": csrf,
+              },
+              body: JSON.stringify(value),
+            });
+            if (response.ok || response.status === 409)
+              render(await response.json());
+            else unavailable();
+          } catch {
+            unavailable();
+          } finally {
+            sending = false;
+            refreshButtons();
+          }
+        }
+        prepare.addEventListener(
+          "click",
+          () => void action({ action: "prepare" })
+        );
+        run.addEventListener("click", () => {
+          const value = ticket.value;
+          clearTicket();
+          if (value) void action({ action: "run", ticket: value });
+        });
+        cancel.addEventListener(
+          "click",
+          () => void action({ action: "cancel" })
+        );
+        stop.addEventListener("click", () => {
+          clearTicket();
+          void (async () => {
+            await action({ action: "close" });
+            terminal = true;
+            stopped = true;
+            if (pollTimer !== undefined) clearTimeout(pollTimer);
+            refreshButtons();
+          })();
+        });
+        ticket.addEventListener("input", () => {
+          if (expiryTimer !== undefined) clearTimeout(expiryTimer);
+          let remaining = 30000;
+          // Only a local expiry hint, never a validated descriptor or displayed
+          // ticket. The host strictly validates the text after explicit submit.
+          try {
+            const value = JSON.parse(ticket.value);
+            if (Number.isSafeInteger(value?.expiresAt))
+              remaining = Math.min(
+                remaining,
+                Math.max(0, value.expiresAt - Date.now())
+              );
+          } catch {
+            /* Invalid input is never echoed. */
+          }
+          expiryTimer = setTimeout(clearTicket, remaining);
+          refreshButtons();
+        });
+        window.addEventListener("pagehide", () => {
+          stopped = true;
+          if (pollTimer !== undefined) clearTimeout(pollTimer);
+          clearTicket();
+        });
+        void poll();
+      })();
+    </script>
+  </body>
+</html>
