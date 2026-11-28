@@ -69,3 +69,57 @@ ticket, real provider/account/credential,
 Set operation or historical allowance changes. Installed C3 remains BLOCKED;
 root operation and listener state on the 0.0.1 host remain unknown. Live host
 behavior of 0.0.2 is unverified.
+
+
+## 15.4C3 installed launch-only diagnostic — BLOCKED at builtin imports
+
+2026-11-28: Anthony merged [PR #25](https://github.com/Troll-Phace/ableton-agent/pull/25)
+(`a6b6411c28cb3a3c4239c092079d9483db4654bf` verified) and separately authorized
+the exact reviewed 0.0.2 fixture `c3-b76dd9313a69935e` for launch-only diagnosis.
+Both artifact hashes matched the [reviewed identities](phase-15.4c3-runbook.md#reviewed-launch-only-diagnostic-fixture-owner-approval-required).
+The first installation attempt reported the target already exists. The old
+0.0.1 distinct proof fixture alone was removed using Live's normal Settings
+Uninstall action; 0.0.2 installed successfully. Live was restarted on an empty
+Untitled Set. An audio-disabled notice was dismissed without changing settings.
+The distinct command was invoked exactly once; no modal appeared.
+
+Ordered fixed records from `ExtensionHost.txt`, filtered to the exact build
+`c3-b76dd9313a69935e` (stage/code/outcome for status where recorded):
+
+1. `activation/ready`
+2. `launch_started`
+3. `controller_ready`
+4. `template_check_started`
+5. `template_checked`
+6. `imports_started`
+7. `http_import_failed`
+8. `crypto_import_failed`
+9. `listener_not_acquired`
+10. `control/control_failed/blocked`
+11. `cleanup/closed`
+
+**Interpretation:** Activation, command dispatch, controller creation and
+initial template validation passed. Both concurrent lazy builtin import
+operations (`node:http` and `node:crypto`) reported failure before the combined
+`imports_ready` checkpoint. No later startup checkpoint was reached: nonce
+generation, handler/server creation, listener binding/address validation and
+SDK modal launch did not run. This establishes the observed failing operation
+for 0.0.2, not the underlying reason for either rejection. The difference in
+emitted dynamic import syntax remains a hypothesis about cause, not proof that
+changing bundling or permissions would be supported or sufficient. The older
+0.0.1 failing operation remains uninstrumented; do not retroactively label it.
+`listener_not_acquired` indicates no retained server handle in this launch;
+`cleanup/closed` is a fixture report, not independent evidence of actual host
+listener state or closure. No new Live/host Node version measurement was supplied
+for this exercise.
+
+The launch-only exercise stopped at the observed failure. No host capability
+checks, companion start, pairing/ticket, marker and final ACK, cancellation,
+peer disconnect, independently verified installed cleanup, real provider,
+account/credential, tool or fixture Set access/mutation occurred. Historical
+allowances remain unchanged. Installed C3 remains BLOCKED, as do dependent
+production work and installed Live cancellation. Independent documentation
+review PASS; owner PR review/merge pending. This is a results-only checkpoint;
+no runtime, build or transport change, automatic retry, or host restriction
+workaround is authorized by this evidence. Further disposition requires a
+separately reviewed owner decision.

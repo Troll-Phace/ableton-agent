@@ -31,3 +31,19 @@ review/merge pending. Any installed launch-only diagnostic requires separate exa
 authorization, and no companion launch, pairing, capability check or provider
 operation is included. [Offline checkpoint](phase-15.4-results.md#154c3-launch-diagnostic--reviewed-offline-checkpoint)
 and [launch-only runbook](phase-15.4c3-runbook.md#reviewed-launch-only-diagnostic-fixture-owner-approval-required).
+
+
+## Installed launch-only diagnostic result (2026-11-28)
+
+Owner merged PR #25 (`a6b6411` verified), separately approved exact version
+0.0.2 `c3-b76dd9313a69935e`, and both artifact hashes matched. Normal replacement
+of only the distinct old fixture, installation and restart passed. A single
+command invocation reached controller/template validation; both concurrent lazy
+builtin imports reported failure (`http_import_failed`, `crypto_import_failed`).
+No `imports_ready` or later startup checkpoint, modal or capability stage was
+reached. `listener_not_acquired` and `cleanup/closed` are fixture observations,
+not independent host listener evidence. This identifies the failing operations
+in 0.0.2, not the rejection cause or the uninstrumented 0.0.1 operation. The
+[installed diagnostic result](phase-15.4-results.md#154c3-installed-launch-only-diagnostic--blocked-at-builtin-imports)
+is a results-only checkpoint; C3 remains blocked. No runtime/build/transport
+change, workaround, automatic retry, companion, ticket or dependent work.
