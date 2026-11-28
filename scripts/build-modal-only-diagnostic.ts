@@ -7,7 +7,7 @@ import { build } from "esbuild";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "dist", "modal-only-diagnostic");
-const version = "0.0.1";
+const version = "0.0.2";
 const sdkVersion = "1.0.0-beta.1";
 const sha = (value: Uint8Array | string) =>
   createHash("sha256").update(value).digest("hex");

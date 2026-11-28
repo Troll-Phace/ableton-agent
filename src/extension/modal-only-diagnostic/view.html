@@ -73,10 +73,14 @@
         try {
           const macBridge = window.webkit?.messageHandlers?.live;
           const windowsBridge = window.chrome?.webview;
+          const message = {
+            method: "close_and_send",
+            params: ["modal-only-confirmed-v1"],
+          };
           if (typeof macBridge?.postMessage === "function") {
-            macBridge.postMessage("modal-only-confirmed-v1");
+            macBridge.postMessage(message);
           } else if (typeof windowsBridge?.postMessage === "function") {
-            windowsBridge.postMessage("modal-only-confirmed-v1");
+            windowsBridge.postMessage(message);
           } else {
             status.textContent = "Close action unavailable.";
           }
