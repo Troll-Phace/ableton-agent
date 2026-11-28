@@ -85,15 +85,38 @@ one send per click, no fallback if sending throws, exact host string equality,
 unchanged status codes and the same isolated dependency graph. The offline
 fake host now rejects a bare string and malformed requests rather than
 unconditionally settling the modal promise. This identifies a contract
-mismatch in 0.0.1 source; it does not prove the installed failure cause or
-0.0.2 behavior in Live. Historical 0.0.1 and C3 artifacts stay unchanged.
+mismatch in 0.0.1 source; it does not independently prove the old installed
+failure cause. At the offline checkpoint 0.0.2 behavior in Live remained
+unverified. Historical 0.0.1 and C3 artifacts stay unchanged.
 
 Independent close review PASS (13/13 package and 14/14 framework tests,
-exact archive and entry hashes, full-suite rerun 1940/1940 verified). Owner PR
-review/merge and separate approval of this exact archive are required before
-a new installed exercise. Do not install now. If
-separately authorized later, use the same bounded command→display→one click→
-fixed marker/closure procedure above, with the exact new build identity. Stop
-at any failure; no retry or host/transport/workaround changes. No companion,
-network, ticket, provider or Set access is in scope. C3 remains independently
-blocked at its observed builtin imports.
+exact archive and entry hashes, full-suite rerun 1940/1940 verified). Owner
+merged PR #32 (`6a0b9bb` verified) and subsequently granted separate approval
+for one installed exercise of this exact archive (completed below; no repeat
+authorized). The same bounded command→display→one click→fixed marker/closure
+procedure applied, with the exact new build identity. No companion, network,
+ticket, provider or Set access was in scope. C3 remains independently blocked
+at its observed builtin imports.
+
+
+## Authorized corrected installed exercise (2026-11-28)
+
+Owner authorized the exact reviewed 0.0.2 after PR #32 merged; archive and
+entry hashes matched. The old distinct 0.0.1 fixture was uninstalled normally.
+After the chooser was disabled, the owner manually installed 0.0.2 and
+restarted Live 12.4.25b2 on the default empty Untitled Set. The audio-disabled
+notice was dismissed without changing settings. The distinct command was
+invoked once. The actual modal showed matching build `modal-758d11aa95299cd9`
+and `Close and confirm`. One button click dismissed the modal to Untitled
+without Escape.
+
+Exact-build `ExtensionHost.txt` records in order: `activation_ready`,
+`command_started`, `modal_call_returned`, `modal_marker_matched`. Actual
+inline display, button-triggered closure and fixed marker return **PASS** for
+0.0.2. Earlier 0.0.1 failure remains recorded; no raw return content was needed.
+No companion, provider, credentials, networking or Set changes. C3 remains
+separately blocked at both lazy builtin imports; host transport and dependent
+production work remain unverified. See [results](phase-15.4-results.md#corrected-installed-modal-only-diagnostic--pass).
+
+Stop here. No replay or additional host, transport, provider or Set operation
+is authorized by this completed exercise.
