@@ -280,6 +280,56 @@ including 20/20 C3 package cases. No source/test change to C3 was made.
 No network or actual host operations; earlier modal-only and C3 artifact
 hashes matched. Independent close review PASS on all six intended files,
 exact archive and entry hashes, 13/13 package and 14/14 framework tests,
-and full-suite rerun 1940/1940 with unchanged assertions/timeouts. Owner PR
-review/merge pending; no installed retry, companion pairing, provider/account/Set
-access or historical allowance change. C3 remains BLOCKED independently.
+and full-suite rerun 1940/1940 with unchanged assertions/timeouts. Anthony
+merged [PR #32](https://github.com/Troll-Phace/ableton-agent/pull/32)
+(`6a0b9bb` verified; local main and origin/main agreed). At this offline
+checkpoint no installed retry, companion pairing, provider/account/Set access
+or historical allowance change occurred. C3 remains BLOCKED independently.
+
+
+## Corrected installed modal-only diagnostic — PASS
+
+2026-11-28: following the owner merge of PR #32, the owner separately
+authorized one installed exercise of the exact reviewed 0.0.2 fixture.
+Verified build `modal-758d11aa95299cd9`, archive SHA-256
+`d2ed021935618ebee7e37107d9dfc3f077efd1fffca6f3baebaa3dedc6034719` and
+bundled entry SHA-256
+`0d874b4195be4a2b7c6711d9ce27272d28e18dd1d62c4d901f67b0f3d518b74b`
+matched the [reviewed identity](phase-15.4-modal-only-runbook.md#corrected-return-envelope-fixture-reviewed-offline-owner-approval-required).
+The distinct 0.0.1 fixture was uninstalled normally; after the installation
+chooser was disabled, the owner manually installed 0.0.2 and restarted Live
+12.4.25b2. The exercise used the default empty Untitled Set; the audio-disabled
+notice was dismissed without changing settings. The exact command was invoked
+once. The visible modal showed the correct build ID and `Close and confirm`;
+one click dismissed it normally to Untitled without Escape.
+
+Ordered exact-build `[ableton-modal-only-proof]` records in
+`ExtensionHost.txt`:
+
+1. `activation_ready`
+2. `command_started`
+3. `modal_call_returned`
+4. `modal_marker_matched`
+
+| Stage | Observed result |
+| --- | --- |
+| Exact installation, restart, activation and command dispatch | PASS |
+| Actual inline modal visibility and matching displayed build | PASS |
+| Button-triggered automatic closure | PASS: one click, returned to Untitled without Escape |
+| Fixed returned marker | PASS: exact-build `modal_marker_matched` following `modal_call_returned` |
+
+This establishes the documented installed command, inline modal and fixed
+return-marker flow for corrected 0.0.2 on this Live version. The separate
+0.0.1 installed closure/marker failure remains historical evidence; the exact
+old failure cause was not independently established. No companion, provider,
+credentials, networking or Set changes occurred; historical allowances remain
+unchanged. This does not establish host transport capability, companion
+pairing, cancellation or production integration. C3 remains separately
+BLOCKED at both lazy builtin imports; rejection cause and actual listener
+state remain unknown. No further exercise, workaround or dependent production
+work is authorized by this result. See [completed operator exercise](phase-15.4-modal-only-runbook.md#authorized-corrected-installed-exercise-2026-11-28).
+
+Independent documentation review PASS: exact archive and entry hashes, all
+four ordered host log markers, 13/13 package tests, 14/14 framework tests,
+configured validator, relative links and diff checks. Owner PR review/merge
+pending; results-only checkpoint, no source/host operation.
